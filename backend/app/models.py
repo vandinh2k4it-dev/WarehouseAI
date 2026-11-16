@@ -131,11 +131,21 @@ class Reconciliation(Base):
     camera_total = Column(Integer, nullable=False)
     difference = Column(Numeric(12, 2), nullable=False)
     threshold_used = Column(Numeric(5, 4), nullable=False)
+    # status: matched -> khớp | flagged -> lệch, chưa xử lý |
+    #         resolved_manual / resolved_override -> đã xử lý (xác nhận tay / ghi đè) |
+    #         superseded -> phiên của bản này đã được ĐẾM LẠI, bản mới thay thế
     status = Column(String(20), nullable=False, default="matched")
     resolved_by = Column(String(100))
     resolved_note = Column(Text)
     resolved_at = Column(TIMESTAMP(timezone=True))
     created_at = Column(TIMESTAMP(timezone=True), server_default=func.now())
+
+    __table_args__ = (
+        CheckConstraint(
+            "status IN ('matched','flagged','resolved_manual','resolved_override','superseded')",
+            name="reconciliations_status_check",
+        ),
+    )
 
 
 class Inventory(Base):

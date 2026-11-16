@@ -95,6 +95,12 @@ def resolve_reconciliation(
     recon.resolved_by = payload.resolved_by
     recon.resolved_note = payload.resolved_note
     recon.resolved_at = datetime.now(timezone.utc)
+    # Đã xác nhận thủ công -> đóng cảnh báo lệch gắn với bản đối chiếu này (không xoá).
+    db.query(models.Alert).filter(
+        models.Alert.reconciliation_id == recon.id,
+        models.Alert.alert_type == "discrepancy",
+        models.Alert.status.in_(("open", "acknowledged")),
+    ).update({"status": "resolved", "resolved_at": recon.resolved_at}, synchronize_session=False)
 
     receipt = db.get(models.ImportReceipt, recon.receipt_id)
     receipt.status = "reconciled"

@@ -23,3 +23,6 @@ backup*.sql
 
 # Cấu hình riêng của Claude Code trên máy này
 .claude/
+
+# Sao lưu CSDL (chứa dữ liệu thật)
+backup/

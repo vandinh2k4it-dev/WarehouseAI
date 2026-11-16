@@ -25,6 +25,7 @@ const RECON_STATUS = {
   flagged: "lệch — chờ xử lý",
   resolved_override: "đã ghi đè theo số camera",
   resolved_manual: "đã xác nhận thủ công",
+  superseded: "đã đếm lại (bản cũ)",
 };
 
 function expiryText(b) {

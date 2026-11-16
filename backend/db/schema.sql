@@ -114,8 +114,9 @@ CREATE TABLE reconciliations (
     threshold_used          NUMERIC(5,4) NOT NULL,   -- ngưỡng sai số % cho phép tại thời điểm chạy
     -- 'resolved_override' được code dùng thật (xem app/routers/camera.py)
     -- nhưng bản CHECK cũ của file này thiếu giá trị này — đã bổ sung.
+    -- 'superseded': phiên của bản này đã được đếm lại (xem db/migrate_add_recon_superseded.py).
     status                  VARCHAR(20) NOT NULL DEFAULT 'matched'
-                            CHECK (status IN ('matched','flagged','resolved_manual','resolved_override')),
+                            CHECK (status IN ('matched','flagged','resolved_manual','resolved_override','superseded')),
     resolved_by             VARCHAR(100),
     resolved_note           TEXT,
     resolved_at             TIMESTAMPTZ,

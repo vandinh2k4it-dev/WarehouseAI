@@ -105,6 +105,14 @@ def start_import_segment(payload: schemas.CameraSegmentStartImport, db: Session 
     )
     if pending:
         pending.status = "superseded"
+        # Đếm lại qua nút "Đếm" trên giao diện đi đường này (không qua /resolve):
+        # phải đóng cảnh báo lệch và đổi bản đối chiếu 'flagged' của phiên cũ
+        # giống hệt nhánh recount ở /resolve, nếu không cảnh báo bị mồ côi.
+        _close_discrepancy_alerts(db, pending.id)
+        db.query(models.Reconciliation).filter(
+            models.Reconciliation.session_id == pending.id,
+            models.Reconciliation.status == "flagged",
+        ).update({"status": "superseded"}, synchronize_session=False)
         try:
             from app import live_tracking
             live_tracking.close_session(pending.id)
@@ -570,6 +578,12 @@ def resolve_segment(session_id: int, payload: schemas.CameraSegmentResolveReques
     if payload.action == "recount":
         session.status = "superseded"
         _close_discrepancy_alerts(db, session.id)
+        # Bản đối chiếu lệch của phiên cũ không còn "chưa xử lý" nữa — lượt đếm
+        # lại sẽ tạo bản đối chiếu mới. Cùng giao dịch với việc đóng cảnh báo.
+        db.query(models.Reconciliation).filter(
+            models.Reconciliation.session_id == session.id,
+            models.Reconciliation.status == "flagged",
+        ).update({"status": "superseded"}, synchronize_session=False)
         new_session = models.CameraCountSession(
             # Phiên đếm lại cũng phải có mã riêng (DEM… nhập / PX… xuất) — PX dùng
             # làm mã phiếu xuất khi in, thiếu mã thì phiếu in ra trống.
@@ -646,12 +660,12 @@ def _close_discrepancy_alerts(db: Session, session_id: int):
         .filter(
             models.Reconciliation.session_id == session_id,
             models.Alert.alert_type == "discrepancy",
-            models.Alert.status == "open",
+            models.Alert.status.in_(("open", "acknowledged")),
         )
         .all()
     )
     for alert in open_alerts:
-        alert.status = "acknowledged"
+        alert.status = "resolved"
         alert.resolved_at = datetime.now(timezone.utc)
 
 
