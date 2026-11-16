@@ -154,7 +154,7 @@ def _ask_gemini_real(db: Session, user_message: str, history: list[dict] | None 
         )
 
         # Dùng NGUYÊN content thật của response (model_dump), KHÔNG tự dựng
-        # lại parts từ đầu — Gemini 3 (bản 3.6-flash đang dùng) kèm theo
+        # lại parts từ đầu — Gemini 3 (đang dùng MODEL_NAME = gemini-3.5-flash-lite) kèm theo
         # "thought_signature" (bytes, mã hoá trạng thái suy luận nội bộ) vào
         # từng function_call part, và BẮT BUỘC phải gửi lại NGUYÊN VẸN ở lượt
         # sau, nếu không sẽ lỗi 400 "Function call is missing a
