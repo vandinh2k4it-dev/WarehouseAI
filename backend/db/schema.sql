@@ -110,6 +110,7 @@ CREATE TABLE reconciliations (
     session_id              INTEGER NOT NULL REFERENCES camera_count_sessions(id),
     receipt_total           NUMERIC(12,2) NOT NULL,  -- đối chiếu theo dòng: chính là expected_quantity
     camera_total            INTEGER NOT NULL,        -- SL đếm từ camera
+    confirmed_quantity      INTEGER,                 -- SL nhân viên xác nhận khi ghi đè (tồn kho ghi theo số này)
     difference              NUMERIC(12,2) NOT NULL,  -- camera_total - receipt_total
     threshold_used          NUMERIC(5,4) NOT NULL,   -- ngưỡng sai số % cho phép tại thời điểm chạy
     -- 'resolved_override' được code dùng thật (xem app/routers/camera.py)

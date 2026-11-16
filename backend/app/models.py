@@ -129,6 +129,8 @@ class Reconciliation(Base):
     session_id = Column(Integer, ForeignKey("camera_count_sessions.id"), nullable=False)
     receipt_total = Column(Numeric(12, 2), nullable=False)  # với đối chiếu theo dòng: chính là expected_quantity
     camera_total = Column(Integer, nullable=False)
+    # Số nhân viên xác nhận khi ghi đè (đã kiểm thủ công) — tồn kho ghi theo số này.
+    confirmed_quantity = Column(Integer, nullable=True)
     difference = Column(Numeric(12, 2), nullable=False)
     threshold_used = Column(Numeric(5, 4), nullable=False)
     # status: matched -> khớp | flagged -> lệch, chưa xử lý |

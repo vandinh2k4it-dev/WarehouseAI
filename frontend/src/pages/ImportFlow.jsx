@@ -95,10 +95,11 @@ export default function ImportFlow() {
     }
   }
   // Form "Xác nhận ghi đè" cho dòng đang lệch (needs_review) — mở theo từng
-  // dòng 1 lúc (line_id đang mở), bắt buộc phải ghi lý do trước khi gửi,
-  // khớp đúng validate bắt buộc override_note ở backend (xem camera.py).
+  // dòng 1 lúc (line_id đang mở), bắt buộc phải ghi lý do VÀ số lượng đã kiểm
+  // thủ công trước khi gửi, khớp validate override_note + confirmed_quantity ở backend (xem camera.py).
   const [overridingLineId, setOverridingLineId] = useState(null);
   const [overrideNote, setOverrideNote] = useState("");
+  const [overrideQty, setOverrideQty] = useState(""); // điền sẵn số camera đếm, nhân viên sửa thành số đã kiểm
   const [overrideSubmitting, setOverrideSubmitting] = useState(false);
   const showToast = useToast();
   // Liên kết sâu /import?receipt=ID&line=ID (từ trang Cảnh báo): mở thẳng phiếu đó và tô sáng dòng hàng.
@@ -311,25 +312,32 @@ export default function ImportFlow() {
     }
   }
 
-  // Xử lý dòng đang lệch (needs_review): xác nhận ghi đè theo số camera thực
-  // tế đã đếm được — bắt buộc ghi rõ lý do, khớp validate bắt buộc của
-  // backend (POST /camera-sessions/{id}/resolve, action=override).
+  // Xử lý dòng đang lệch (needs_review): xác nhận ghi đè theo số nhân viên đã
+  // kiểm thủ công (điền sẵn số camera đếm để sửa) — bắt buộc ghi rõ lý do và
+  // số lượng, khớp validate của backend (POST /camera-sessions/{id}/resolve, action=override).
   function startOverride(line) {
     setOverridingLineId(line.line_id);
     setOverrideNote("");
+    setOverrideQty(line.counted_quantity != null ? String(line.counted_quantity) : "");
   }
 
   async function submitOverride(line) {
+    const qty = Number(overrideQty);
+    if (overrideQty.trim() === "" || !Number.isInteger(qty) || qty < 0) {
+      showToast("Nhập số lượng đã kiểm thủ công (số nguyên ≥ 0)", "error");
+      return;
+    }
     if (!overrideNote.trim()) {
       showToast("Cần ghi rõ lý do trước khi xác nhận ghi đè", "error");
       return;
     }
     setOverrideSubmitting(true);
     try {
-      await api.resolveSegment(line.latest_session_id, "override", overrideNote.trim());
-      showToast(`Đã ghi đè — cập nhật kho theo số camera (${line.counted_quantity})`, "success");
+      await api.resolveSegment(line.latest_session_id, "override", overrideNote.trim(), qty);
+      showToast(`Đã ghi đè — cập nhật kho theo số xác nhận (${qty})`, "success");
       setOverridingLineId(null);
       setOverrideNote("");
+      setOverrideQty("");
       const data = await api.getLinesProgress(selectedReceipt.id);
       setLines(data);
     } catch (err) {
@@ -542,21 +550,32 @@ export default function ImportFlow() {
                     {isOverriding ? (
                       <div className="lineCard-editing" style={{ marginTop: 8 }}>
                         <label className="text-muted" style={{ fontSize: 12 }}>
-                          Lý do ghi đè (bắt buộc) — vd "đã kiểm lại bằng tay, số camera đúng"
+                          Số lượng đã kiểm thủ công (bắt buộc) — điền sẵn số camera đếm ({line.counted_quantity}), sửa nếu khác. Tồn kho cộng theo số này.
+                        </label>
+                        <input
+                          type="number"
+                          min="0"
+                          step="1"
+                          inputMode="numeric"
+                          value={overrideQty}
+                          onChange={(e) => setOverrideQty(e.target.value)}
+                          autoFocus
+                        />
+                        <label className="text-muted" style={{ fontSize: 12 }}>
+                          Lý do ghi đè (bắt buộc) — vd "đã kiểm lại bằng tay"
                         </label>
                         <input
                           type="text"
                           value={overrideNote}
                           onChange={(e) => setOverrideNote(e.target.value)}
                           placeholder="Nhập lý do..."
-                          autoFocus
                         />
                         <div className="lineCard-actions">
                           <button className="ghost" onClick={() => setOverridingLineId(null)} disabled={overrideSubmitting}>
                             Huỷ
                           </button>
                           <button className="tapbtn" onClick={() => submitOverride(line)} disabled={overrideSubmitting}>
-                            {overrideSubmitting ? "Đang lưu…" : `Xác nhận ghi đè còn ${line.counted_quantity}`}
+                            {overrideSubmitting ? "Đang lưu…" : `Xác nhận ghi đè: nhập ${overrideQty === "" ? "?" : overrideQty}`}
                           </button>
                         </div>
                       </div>

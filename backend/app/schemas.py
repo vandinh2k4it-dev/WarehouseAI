@@ -199,6 +199,8 @@ class CameraSegmentResolveRequest(BaseModel):
     action: str  # 'recount' | 'override'
     resolved_by: Optional[str] = None
     override_note: Optional[str] = None  # BẮT BUỘC nếu action='override'
+    # BẮT BUỘC nếu action='override': số đã kiểm thủ công, tồn kho ghi theo số này
+    confirmed_quantity: Optional[int] = Field(default=None, ge=0)
 
 
 class ReceiptLineProgressOut(BaseModel):
@@ -231,6 +233,7 @@ class ReconciliationOut(BaseModel):
     session_id: int
     receipt_total: float
     camera_total: int
+    confirmed_quantity: Optional[int] = None  # số nhân viên xác nhận khi ghi đè
     difference: float
     threshold_used: float
     status: str
@@ -373,6 +376,7 @@ class AlertReconciliationInfo(BaseModel):
     status: str
     receipt_total: float
     camera_total: int
+    confirmed_quantity: Optional[int] = None  # số nhân viên xác nhận khi ghi đè
     difference: float
     threshold_used: float
     resolved_by: Optional[str] = None

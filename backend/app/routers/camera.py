@@ -563,8 +563,10 @@ def resolve_segment(session_id: int, payload: schemas.CameraSegmentResolveReques
     quay lại sau khi đã skip qua lúc trước:
     - action='recount': đóng phiên này (status=superseded), TẠO PHIÊN MỚI cùng
       dòng hàng/sản phẩm để đếm lại từ đầu.
-    - action='override': xác nhận ghi đè, tin theo số camera thực tế, cập nhật
-      kho theo số đó (không phải số phiếu) — bắt buộc phải có override_note.
+    - action='override': xác nhận ghi đè — bắt buộc có override_note và
+      confirmed_quantity (số nhân viên đã kiểm thủ công); kho cập nhật theo
+      confirmed_quantity. Bản đối chiếu giữ cả 3 số: phiếu (receipt_total),
+      camera (camera_total) và số xác nhận (confirmed_quantity).
     """
     session = db.get(models.CameraCountSession, session_id)
     if not session:
@@ -607,9 +609,15 @@ def resolve_segment(session_id: int, payload: schemas.CameraSegmentResolveReques
     elif payload.action == "override":
         if not payload.override_note:
             raise HTTPException(
-                status_code=400,
+                status_code=422,
                 detail="Cần ghi rõ lý do (override_note) khi xác nhận ghi đè số liệu lệch.",
             )
+        if payload.confirmed_quantity is None:
+            raise HTTPException(
+                status_code=422,
+                detail="Cần nhập số lượng đã kiểm thủ công (confirmed_quantity) khi xác nhận ghi đè.",
+            )
+        confirmed = payload.confirmed_quantity
         session.status = "resolved_override"
         _close_discrepancy_alerts(db, session.id)
 
@@ -621,6 +629,7 @@ def resolve_segment(session_id: int, payload: schemas.CameraSegmentResolveReques
         )
         if recon:
             recon.status = "resolved_override"
+            recon.confirmed_quantity = confirmed
             recon.resolved_by = payload.resolved_by
             recon.resolved_note = payload.override_note
             recon.resolved_at = datetime.now(timezone.utc)
@@ -635,11 +644,11 @@ def resolve_segment(session_id: int, payload: schemas.CameraSegmentResolveReques
                         "cập nhật tồn kho. Gán sản phẩm cho dòng này trước."
                     ),
                 )
-            apply_line_import(db, line, qty_override=session.counted_quantity)
+            apply_line_import(db, line, qty_override=confirmed)
             _maybe_complete_receipt(db, line.receipt_id)
         else:
             perform_fefo_export(
-                db, session.product_id, session.counted_quantity,
+                db, session.product_id, confirmed,
                 note=f"Xuất qua camera (ghi đè lệch số): {payload.override_note}",
                 reference_type="camera_session", reference_id=session.id,
             )

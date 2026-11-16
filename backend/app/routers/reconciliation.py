@@ -130,7 +130,8 @@ def apply_line_import(db: Session, line: models.ReceiptLineItem, qty_override: f
     """Cộng tồn kho cho ĐÚNG 1 DÒNG HÀNG — dùng trong quy trình đếm theo từng
     loại hàng mới (mỗi lần 1 dòng khớp xong thì cộng kho ngay, không đợi cả
     phiếu xong hết). qty_override: dùng khi nhân viên xác nhận ghi đè theo số
-    camera thay vì số trên phiếu (action='override' ở /camera-sessions/resolve).
+    đã kiểm thủ công (confirmed_quantity) thay vì số trên phiếu
+    (action='override' ở /camera-sessions/resolve).
     """
     if line.product_id is None:
         raise ValueError(f"Dòng #{line.id} chưa map sản phẩm, không thể cập nhật tồn kho")

@@ -23,7 +23,7 @@ const SESSION_STATUS = {
 const RECON_STATUS = {
   matched: "khớp",
   flagged: "lệch — chờ xử lý",
-  resolved_override: "đã ghi đè theo số camera",
+  resolved_override: "đã ghi đè theo số xác nhận",
   resolved_manual: "đã xác nhận thủ công",
   superseded: "đã đếm lại (bản cũ)",
 };
@@ -92,8 +92,9 @@ export default function AlertDetail({ alertId }) {
         {recon && (
           <section className="adCard adCard-recon">
             <h4>⚖️ Đối chiếu số lượng</h4>
-            <Row label="Phiếu/khai báo">{num(recon.receipt_total)}</Row>
-            <Row label="Camera đếm">{num(recon.camera_total)}</Row>
+            <Row label="Số trên phiếu">{num(recon.receipt_total)}</Row>
+            <Row label="Số camera đếm">{num(recon.camera_total)}</Row>
+            {recon.confirmed_quantity != null && <Row label="Số xác nhận">{num(recon.confirmed_quantity)}</Row>}
             <Row label="Chênh lệch">
               <b className={recon.difference === 0 ? "" : "adDanger"}>{recon.difference > 0 ? "+" : ""}{num(recon.difference)}</b>
               {` (ngưỡng cho phép ${(recon.threshold_used * 100).toFixed(1)}%)`}

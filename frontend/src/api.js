@@ -201,11 +201,12 @@ export const api = {
     }),
 
   // Xử lý dòng đang lệch (needs_review) khi quay lại sau
-  resolveSegment: async (sessionId, action, overrideNote) => {
+  // confirmedQuantity: số đã kiểm thủ công khi ghi đè — tồn kho ghi theo số này.
+  resolveSegment: async (sessionId, action, overrideNote, confirmedQuantity) => {
     const result = await request(`/camera-sessions/${sessionId}/resolve`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ action, override_note: overrideNote }),
+      body: JSON.stringify({ action, override_note: overrideNote, confirmed_quantity: confirmedQuantity }),
     });
     // Backend tự đóng cảnh báo lệch số của phiên này (xem acknowledgeAlert).
     window.dispatchEvent(new CustomEvent("alerts-changed"));
