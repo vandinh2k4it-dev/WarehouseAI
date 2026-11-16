@@ -426,8 +426,9 @@ def count_video_segment(  # def (không phải async): đếm video là việc n
     # Bỏ trống: theo count_config (A 0.30, B/C/D 0.10), hoặc 0.5 nếu không chọn cấu hình (như cũ).
     conf: Optional[float] = Form(None),
     # Cấu hình đếm A–D (Bảng 3.11b, camera/count_pipeline.COUNT_PRESETS): trọn bộ
-    # conf + tham số ByteTrack + cách tính số đếm. Bỏ trống = hành vi cũ.
-    count_config: Optional[str] = Form(None),
+    # conf + tham số ByteTrack + cách tính số đếm. Bỏ trống = "D" (mặc định);
+    # "none" = hành vi cũ (carton_bytetrack.yaml, đếm số ID).
+    count_config: Optional[str] = Form("D"),
     line_axis: str = Form("x"),   # "x": vạch dọc (mặc định, khớp báo cáo) | "y": vạch ngang — chỉ dùng ở cấu hình D
     line_frac: float = Form(0.5),  # vị trí vạch theo tỉ lệ 0-1
     db: Session = Depends(get_db),
@@ -459,7 +460,9 @@ def count_video_segment(  # def (không phải async): đếm video là việc n
         )
 
     try:
-        from camera.count_pipeline import count_boxes_in_video, CARTON_CLASS_NAME, validate_count_options
+        from camera.count_pipeline import (
+            count_boxes_in_video, CARTON_CLASS_NAME, validate_count_options, normalize_count_config,
+        )
     except ImportError as e:
         raise HTTPException(
             status_code=500,
@@ -469,7 +472,7 @@ def count_video_segment(  # def (không phải async): đếm video là việc n
             ),
         )
     # Kiểm tra tham số cấu hình đếm TRƯỚC khi lưu video lên đĩa.
-    count_config = (count_config or "").strip().upper() or None  # "" / không gửi = hành vi cũ
+    count_config = normalize_count_config(count_config)  # không gửi / "" = "D"; "none" = hành vi cũ (None)
     try:
         validate_count_options(count_config, line_axis, line_frac)
     except ValueError as e:

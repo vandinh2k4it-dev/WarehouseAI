@@ -18,7 +18,7 @@ import DateCheckBanner from "./DateCheckBanner";
 // (Bảng 3.11b). Mỗi cấu hình A–D mang trọn bộ conf + tham số ByteTrack + cách tính số đếm;
 // key "" = mặc định (hành vi cũ: conf theo thanh trượt, tracker carton_bytetrack.yaml, đếm số ID).
 const COUNT_CONFIGS = [
-  { key: "", label: "Mặc định", conf: null, hint: "Như trước đây: độ nhạy theo thanh trượt, đếm mỗi mã theo dõi (track ID) là 1 thùng." },
+  { key: "", label: "Hành vi cũ", conf: null, hint: "Như trước đây: độ nhạy theo thanh trượt, đếm mỗi mã theo dõi (track ID) là 1 thùng." },
   { key: "A", label: "Ban đầu", conf: 0.3, hint: "Cấu hình ban đầu (conf 0,30; high 0,25; low 0,10; new 0,25; match 0,7) — để đối chiếu." },
   { key: "B", label: "ByteTrack đã sửa", conf: 0.1, hint: "conf 0,10; high 0,50; low 0,10; new 0,60; match 0,8 — sửa ba điểm bất hợp lý của ByteTrack." },
   { key: "C", label: "B + L_min", conf: 0.1, hint: "Như B, và loại ID tồn tại ngắn hơn ⌈0,5 · fps⌉ khung — giảm đếm thừa do ID ngắn." },
@@ -38,7 +38,7 @@ export default function CountingScreen({ session, expectedQuantity, label, onDon
   const inputRef = useRef(null);
   const [videoConf, setVideoConf] = useState(0.5); // độ nhạy phát hiện cho chế độ Quay video — khớp mặc định 0.5 bên backend
   // Cấu hình đếm cho chế độ Quay video — "" = mặc định (hành vi cũ); vạch ảo mặc định: DỌC ở 50% chiều ngang (Bảng 3.11b).
-  const [countConfig, setCountConfig] = useState("");
+  const [countConfig, setCountConfig] = useState("D");
   const [lineAxis, setLineAxis] = useState("x");
   const [lineFrac, setLineFrac] = useState(0.5);
   const presetConf = COUNT_CONFIGS.find((c) => c.key === countConfig)?.conf ?? null; // conf cố định của cấu hình A–D
@@ -187,14 +187,14 @@ export default function CountingScreen({ session, expectedQuantity, label, onDon
                 />
                 <div className="confSlider-hint">
                   {presetConf != null
-                    ? `Đang khoá theo cấu hình ${countConfig} (conf ${presetConf.toFixed(2)}). Chọn "Mặc định" để tự chỉnh.`
+                    ? `Đang khoá theo cấu hình ${countConfig} (conf ${presetConf.toFixed(2)}). Chọn "Hành vi cũ" để tự chỉnh.`
                     : "Kéo trái nếu model đang BỎ SÓT nhiều thùng — kéo phải nếu đang NHẬN NHẦM tường/tủ máy/vật khác thành thùng (thường nhận nhầm có độ tin cậy thấp hơn thùng thật, tăng ngưỡng giúp lọc bớt nhưng không loại được hết mọi trường hợp)."}
                 </div>
               </div>
               <div className="confSlider">
                 <div className="confSlider-row">
                   <span>Cấu hình đếm</span>
-                  <span className="mono">{countConfig || "Mặc định"}</span>
+                  <span className="mono">{countConfig || "Hành vi cũ"}</span>
                 </div>
                 <div className="chips" role="radiogroup" aria-label="Cấu hình đếm">
                   {COUNT_CONFIGS.map((c) => (

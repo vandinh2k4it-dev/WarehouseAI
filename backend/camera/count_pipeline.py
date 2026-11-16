@@ -105,9 +105,10 @@ MAX_BOX_AREA_RATIO = 0.65
 #   B: sửa 3 điểm bất hợp lý của ByteTrack; đếm số track ID khác nhau
 #   C: B + L_min (loại ID tồn tại ngắn hơn ceil(0,5 * fps) khung)
 #   D: C + vạch ảo (chỉ đếm khi tâm thùng đi qua vạch)
-# count_config=None (mặc định): GIỮ NGUYÊN hành vi cũ — tracker theo file
-# carton_bytetrack.yaml, conf do người gọi truyền (mặc định 0.5), đếm số ID —
-# cho tới khi có kết quả thí nghiệm.
+# Mặc định là "D" (khớp luận văn). count_config=None = hành vi cũ — tracker
+# theo file carton_bytetrack.yaml, conf do người gọi truyền (mặc định 0.5),
+# đếm số ID. Qua API/CLI chọn hành vi cũ bằng giá trị tường minh "none"
+# (LEGACY_COUNT_CONFIG), vì để trống nay nghĩa là dùng mặc định "D".
 _TRACKER_A = dict(track_high_thresh=0.25, track_low_thresh=0.10, new_track_thresh=0.25, match_thresh=0.7)
 _TRACKER_B = dict(track_high_thresh=0.50, track_low_thresh=0.10, new_track_thresh=0.60, match_thresh=0.8)
 COUNT_PRESETS = {
@@ -117,7 +118,8 @@ COUNT_PRESETS = {
     "D": dict(conf=0.10, tracker=_TRACKER_B),
 }
 COUNT_CONFIGS = tuple(COUNT_PRESETS)  # ("A", "B", "C", "D")
-DEFAULT_COUNT_CONFIG = None
+DEFAULT_COUNT_CONFIG = "D"
+LEGACY_COUNT_CONFIG = "none"  # giá trị tường minh để chọn hành vi cũ qua API/CLI
 DEFAULT_CONF = 0.5  # conf khi KHÔNG chọn cấu hình (hành vi cũ)
 LINE_AXES = ("y", "x")  # "y": vạch ngang (thùng đi dọc khung hình); "x": vạch dọc
 DEFAULT_LINE_AXIS = "x"  # vạch DỌC ở 50% chiều ngang — khớp Bảng 3.11b / mục 4.3.3 báo cáo
@@ -143,6 +145,17 @@ def _tracker_yaml_for(count_config: str) -> str:
             "fuse_score: True\n"
         )
     return str(path)
+
+
+def normalize_count_config(value: str | None) -> str | None:
+    """Chuẩn hoá count_config nhận từ API/CLI: trống -> DEFAULT_COUNT_CONFIG ("D");
+    "none" (không phân biệt hoa/thường) -> None (hành vi cũ); còn lại viết hoa."""
+    v = (value or "").strip()
+    if not v:
+        return DEFAULT_COUNT_CONFIG
+    if v.lower() == LEGACY_COUNT_CONFIG:
+        return None
+    return v.upper()
 
 
 def validate_count_options(count_config: str | None, line_axis: str, line_frac: float) -> None:
@@ -201,7 +214,7 @@ class CountResult:
     ended_at: datetime = None
     model_warning: str | None = None  # cảnh báo nếu nghi ngờ đang dùng SAI model (xem bên dưới)
     annotated_video_path: Optional[str] = None  # đường dẫn video ĐÃ tự vẽ khung hộp + số đếm chạy
-    count_config: str | None = DEFAULT_COUNT_CONFIG  # cấu hình A–D đã dùng; None = hành vi cũ
+    count_config: str | None = None  # cấu hình A–D đã dùng; None = hành vi cũ
     counts_by_config: dict = field(default_factory=dict)  # số đếm các cấu hình dùng CHUNG lượt theo dõi này (B/C/D)
     conf_used: float | None = None  # ngưỡng conf thực tế đã dùng
     tracker_config: str | None = None  # file cấu hình ByteTrack thực tế đã dùng
@@ -223,8 +236,9 @@ def count_boxes_in_video(
     """Chạy YOLOv8 + ByteTrack trên video, trả về số thùng đếm được DUY NHẤT.
 
     count_config: "A" | "B" | "C" | "D" — trọn bộ conf + tham số ByteTrack +
-    cách tính số đếm theo COUNT_PRESETS; None = hành vi cũ (carton_bytetrack.yaml,
-    conf mặc định 0.5, đếm số ID). line_axis/line_frac: vạch ảo, chỉ dùng ở "D".
+    cách tính số đếm theo COUNT_PRESETS; mặc định "D". Truyền tường minh None =
+    hành vi cũ (carton_bytetrack.yaml, conf mặc định 0.5, đếm số ID).
+    line_axis/line_frac: vạch ảo, chỉ dùng ở "D".
     conf: nếu truyền thì ƯU TIÊN hơn conf của cấu hình; để None thì lấy theo cấu hình.
 
     target_class_name: nếu model có nhiều lớp (vd. đang test tạm bằng
@@ -496,9 +510,9 @@ def main():
             "Ví dụ: --roi \"0.1,0.05,0.9,0.95\""
         ),
     )
-    parser.add_argument("--count-config", default=DEFAULT_COUNT_CONFIG, choices=COUNT_CONFIGS,
+    parser.add_argument("--count-config", default=DEFAULT_COUNT_CONFIG, choices=COUNT_CONFIGS + (LEGACY_COUNT_CONFIG,),
                         help="Cấu hình A–D (Bảng 3.11b): A ban đầu, B ByteTrack đã sửa, C = B + L_min, D = C + vạch ảo. "
-                             "Bỏ trống: hành vi cũ (carton_bytetrack.yaml, đếm số ID).")
+                             f"Mặc định {DEFAULT_COUNT_CONFIG}. '{LEGACY_COUNT_CONFIG}': hành vi cũ (carton_bytetrack.yaml, đếm số ID).")
     parser.add_argument("--line-axis", default=DEFAULT_LINE_AXIS, choices=LINE_AXES,
                         help="Trục vạch ảo cho cấu hình D: y = vạch ngang (thùng đi dọc), x = vạch dọc")
     parser.add_argument("--line-frac", type=float, default=DEFAULT_LINE_FRAC,
@@ -538,7 +552,7 @@ def main():
         target_class_name=args.target_class or None,
         save_annotated=args.save_annotated,
         roi=roi_tuple,
-        count_config=args.count_config,
+        count_config=normalize_count_config(args.count_config),
         line_axis=args.line_axis,
         line_frac=args.line_frac,
     )
