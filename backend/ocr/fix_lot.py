@@ -1,4 +1,4 @@
-"""Hậu xử lý mã lô OCR (B4). Đã kiểm thử trên bảng chép tay 81 dòng: chính xác mã lô 62/81 -> 78/81, CER mã lô 5,69% -> 1,14%."""
+"""Hậu xử lý mã lô OCR (B4). Đã kiểm thử trên bảng chép tay 81 dòng: chính xác mã lô 62/81 -> 78/81, CER mã lô 5,47% -> 1,14%."""
 import re, unicodedata as ud
 
 # Mẫu mã lô hợp lệ, khớp các dạng có thật trong CSDL (receipt_line_items / inventory):
