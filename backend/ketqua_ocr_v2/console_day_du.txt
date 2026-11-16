@@ -1,0 +1,115 @@
+D:\KhoaLuan\App\WarehouseAI\backend\venv\Lib\site-packages\gdown\__init__.py:3: UserWarning: pkg_resources is deprecated as an API. See https://setuptools.pypa.io/en/latest/pkg_resources.html. The pkg_resources package is slated for removal as early as 2025-11-30. Refrain from using this package or pin to Setuptools<81.
+  import pkg_resources
+D:\KhoaLuan\App\WarehouseAI\backend\venv\Lib\site-packages\torchvision\models\_utils.py:207: UserWarning: The parameter 'pretrained' is deprecated since 0.13 and may be removed in the future, please use 'weights' instead.
+  warnings.warn(
+D:\KhoaLuan\App\WarehouseAI\backend\venv\Lib\site-packages\torchvision\models\_utils.py:222: UserWarning: Arguments other than a weight enum or `None` for 'weights' are deprecated since 0.13 and may be removed in the future. The current behavior is equivalent to passing `weights=VGG19_BN_Weights.IMAGENET1K_V1`. You can also use `weights=VGG19_BN_Weights.DEFAULT` to get the most up-to-date weights.
+  warnings.warn(msg)
+D:\KhoaLuan\App\WarehouseAI\backend\venv\Lib\site-packages\torch\nn\modules\transformer.py:145: UserWarning: enable_nested_tensor is True, but self.use_nested_tensor is False because encoder_layer.self_attn.batch_first was not True(use batch_first for better inference performance)
+  self.encoder = TransformerEncoder(
+Bắt đầu 2026-11-16 12:11:54
+Đáp án: 15 phiếu, 81 dòng (D:\KhoaLuan\App\WarehouseAI\backend\ocr\danhgia\dap_an_81dong.csv)
+Danh mục CSDL: 71 sản phẩm; danh mục đóng: 46 tên; ngưỡng RapidFuzz 0,75 (mặc định match_product_name)
+
+== V1: PaddleOCR det + VietOCR rec ==
+  Khởi tạo ReceiptOCREngine(lang='vi', use_vietocr=True) ...
+Model weight C:\Users\ACER\AppData\Local\Temp\vgg_transformer.pth exsits. Ignore download!
+  Khởi động (warm-up, không tính) trên h1.png: 11.89s
+  phieu_01 h1.png    11.13s  OCR 8 dòng / đáp án 8 dòng
+  phieu_02 h2.jpg     5.84s  OCR 4 dòng / đáp án 4 dòng
+  phieu_03 h3.jpg     6.10s  OCR 4 dòng / đáp án 4 dòng
+  phieu_04 h4.jpg     6.44s  OCR 5 dòng / đáp án 5 dòng
+  phieu_05 h5.jpg     6.17s  OCR 4 dòng / đáp án 4 dòng
+  phieu_06 h6.jpg     6.73s  OCR 5 dòng / đáp án 5 dòng
+  phieu_07 h7.jpg     5.72s  OCR 4 dòng / đáp án 4 dòng
+  phieu_08 h8.jpg     6.77s  OCR 5 dòng / đáp án 5 dòng
+  phieu_09 h9.jpg     6.31s  OCR 4 dòng / đáp án 4 dòng
+  phieu_10 h10.jpg    7.35s  OCR 5 dòng / đáp án 5 dòng
+  phieu_11 h11.jpg    8.28s  OCR 7 dòng / đáp án 7 dòng
+  phieu_12 h12.jpg    5.28s  OCR 3 dòng / đáp án 3 dòng
+  phieu_13 h13.png    8.15s  OCR 5 dòng / đáp án 5 dòng
+  phieu_14 h14.png   12.40s  OCR 10 dòng / đáp án 10 dòng
+  phieu_15 h15.png   10.41s  OCR 8 dòng / đáp án 8 dòng
+
+== V3: PaddleOCR đầy đủ (det + rec, lang=vi) ==
+  Khởi tạo ReceiptOCREngine(lang='vi', use_vietocr=False) ...
+  Khởi động (warm-up, không tính) trên h1.png: 0.95s
+  phieu_01 h1.png     0.52s  OCR 8 dòng / đáp án 8 dòng
+  phieu_02 h2.jpg     0.46s  OCR 3 dòng / đáp án 4 dòng
+  phieu_03 h3.jpg     0.56s  OCR 4 dòng / đáp án 4 dòng
+  phieu_04 h4.jpg     0.87s  OCR 5 dòng / đáp án 5 dòng
+  phieu_05 h5.jpg     0.53s  OCR 4 dòng / đáp án 4 dòng
+  phieu_06 h6.jpg     0.43s  OCR 4 dòng / đáp án 5 dòng
+  phieu_07 h7.jpg     0.43s  OCR 4 dòng / đáp án 4 dòng
+  phieu_08 h8.jpg     0.39s  OCR 5 dòng / đáp án 5 dòng
+  phieu_09 h9.jpg     0.31s  OCR 4 dòng / đáp án 4 dòng
+  phieu_10 h10.jpg    0.43s  OCR 5 dòng / đáp án 5 dòng
+  phieu_11 h11.jpg    0.62s  OCR 7 dòng / đáp án 7 dòng
+  phieu_12 h12.jpg    0.45s  OCR 3 dòng / đáp án 3 dòng
+  phieu_13 h13.png    1.12s  OCR 5 dòng / đáp án 5 dòng
+  phieu_14 h14.png    1.05s  OCR 10 dòng / đáp án 10 dòng
+  phieu_15 h15.png    0.83s  OCR 8 dòng / đáp án 8 dòng
+
+== Ước lượng cỡ chữ (đo chiều cao chữ số, ngoài phần tính thời gian) ==
+  phieu_01 h1.png   2109x745  chữ số cao 20.5 px (n=16) -> cỡ chữ ≈ 28.5 px ≈ 21.4 pt (quy đổi 96 dpi)
+  phieu_02 h2.jpg   940x333  chữ số cao 13.0 px (n=8) -> cỡ chữ ≈ 18.1 px ≈ 13.5 pt (quy đổi 96 dpi)
+  phieu_03 h3.jpg   912x341  chữ số cao 12.5 px (n=8) -> cỡ chữ ≈ 17.4 px ≈ 13.0 pt (quy đổi 96 dpi)
+  phieu_04 h4.jpg   1000x450  chữ số cao 11.5 px (n=10) -> cỡ chữ ≈ 16.0 px ≈ 12.0 pt (quy đổi 96 dpi)
+  phieu_05 h5.jpg   1000x450  chữ số cao 11.5 px (n=8) -> cỡ chữ ≈ 16.0 px ≈ 12.0 pt (quy đổi 96 dpi)
+  phieu_06 h6.jpg   1000x450  chữ số cao 11.5 px (n=10) -> cỡ chữ ≈ 16.0 px ≈ 12.0 pt (quy đổi 96 dpi)
+  phieu_07 h7.jpg   1000x450  chữ số cao 11.5 px (n=8) -> cỡ chữ ≈ 16.0 px ≈ 12.0 pt (quy đổi 96 dpi)
+  phieu_08 h8.jpg   1000x450  chữ số cao 11.5 px (n=10) -> cỡ chữ ≈ 16.0 px ≈ 12.0 pt (quy đổi 96 dpi)
+  phieu_09 h9.jpg   1000x450  chữ số cao 11.5 px (n=8) -> cỡ chữ ≈ 16.0 px ≈ 12.0 pt (quy đổi 96 dpi)
+  phieu_10 h10.jpg  1000x450  chữ số cao 11.5 px (n=10) -> cỡ chữ ≈ 16.0 px ≈ 12.0 pt (quy đổi 96 dpi)
+  phieu_11 h11.jpg  1000x480  chữ số cao 11.5 px (n=14) -> cỡ chữ ≈ 16.0 px ≈ 12.0 pt (quy đổi 96 dpi)
+  phieu_12 h12.jpg  1000x450  chữ số cao 11.5 px (n=6) -> cỡ chữ ≈ 16.0 px ≈ 12.0 pt (quy đổi 96 dpi)
+  phieu_13 h13.png  2109x745  chữ số cao 24.5 px (n=10) -> cỡ chữ ≈ 34.0 px ≈ 25.5 pt (quy đổi 96 dpi)
+  phieu_14 h14.png  2109x746  chữ số cao 20.0 px (n=20) -> cỡ chữ ≈ 27.8 px ≈ 20.8 pt (quy đổi 96 dpi)
+  phieu_15 h15.png  2109x746  chữ số cao 23.0 px (n=16) -> cỡ chữ ≈ 31.9 px ≈ 24.0 pt (quy đổi 96 dpi)
+
+## Thực nghiệm OCR – 15 phiếu ảnh số, 81 dòng
+
+Đơn vị: % (KTC 95% bootstrap theo phiếu, 1.000 lần, seed 42). CER: % ký tự (S+D+I)/N.
+
+| Biến thể | Tên thô | Tên sau RF (CSDL) | Tên sau RF (DM đóng) | Số lượng | Mã lô | HSD | Cả dòng (tên thô) | Cả dòng (tên RF) | CER tên thô | CER tên RF (DM đóng) | CER mã lô | giây/ảnh |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| V1 | 64/81 = 79.0 [70.7–87.5] | 52/81 = 64.2 [52.1–74.4] | 81/81 = 100.0 [100.0–100.0] | 81/81 = 100.0 [100.0–100.0] | 78/81 = 96.3 [90.9–100.0] | 81/81 = 100.0 [100.0–100.0] | 62/81 = 76.5 [66.7–86.0] | 50/81 = 61.7 [49.4–72.1] | 3.23 [1.57–5.51] | 0.00 [0.00–0.00] | 1.14 [0.00–3.01] | 7.54 ± 2.15 |
+| V2 | 64/81 = 79.0 [70.7–87.5] | 52/81 = 64.2 [52.1–74.4] | 81/81 = 100.0 [100.0–100.0] | 81/81 = 100.0 [100.0–100.0] | 62/81 = 76.5 [62.3–87.9] | 81/81 = 100.0 [100.0–100.0] | 49/81 = 60.5 [45.7–73.9] | 41/81 = 50.6 [35.6–63.3] | 3.23 [1.57–5.51] | 0.00 [0.00–0.00] | 5.47 [2.78–9.26] | 7.54 ± 2.15 |
+| V3 | 9/81 = 11.1 [4.5–17.8] | 50/81 = 61.7 [46.2–73.2] | 76/81 = 93.8 [87.0–98.8] | 79/81 = 97.5 [93.4–100.0] | 79/81 = 97.5 [93.4–100.0] | 79/81 = 97.5 [93.4–100.0] | 9/81 = 11.1 [4.5–17.8] | 50/81 = 61.7 [46.2–73.2] | 15.53 [12.68–20.14] | 2.61 [0.37–6.29] | 2.28 [0.00–6.20] | 0.60 ± 0.25 |
+
+**Sai 1 ký tự / sai ≥ 2 ký tự** (trong số trường sai):
+
+- V1: tên thô 4/13; mã lô 1/2
+- V2: tên thô 4/13; mã lô 14/5
+- V3: tên thô 20/52; mã lô 0/2
+
+**NFC** (số lỗi biến mất khi chuẩn hóa NFC so với không chuẩn hóa):
+
+- V1: tên 0, mã lô 0 (chuỗi OCR không ở dạng NFC: 0; đáp án không ở dạng NFC: 0)
+- V2: tên 0, mã lô 0 (chuỗi OCR không ở dạng NFC: 0; đáp án không ở dạng NFC: 0)
+- V3: tên 0, mã lô 0 (chuỗi OCR không ở dạng NFC: 0; đáp án không ở dạng NFC: 0)
+
+**Loại lỗi V1** (trường: loại = số lần):
+
+- ten_rf_db: không khớp (dưới ngưỡng 0,75) = 25 (vd: phieu_02 d2 'Đường Biên Hòa' → '(None, điểm 0.6667)'; phieu_02 d3 'Sữa TH 1L' → '(None, điểm 0.5185)')
+- ten_tho: khác = 7 (vd: phieu_01 d3 'Trà Ô long Tea+ 455ml' → 'Trà Ô long Tea% 455ml'; phieu_04 d1 'Kẹo Mentos' → 'Keo Mentos)')
+- ten_tho: thừa ký tự cuối = 6 (vd: phieu_02 d2 'Đường Biên Hòa' → 'Đường Biên Hòa Kỳ'; phieu_08 d3 'Coca Cola 390ml' → 'Coca Cola 390mless')
+- ten_rf_db: khớp nhầm sản phẩm / khớp khi không có trong danh mục = 4 (vd: phieu_01 d1 'Sữa tươi Vinamilk 1L' → 'Sữa Vinamilk 180ml'; phieu_13 d1 'Sữa tươi Vinamilk 1L' → 'Sữa Vinamilk 180ml')
+- ten_tho: thừa ký tự đầu = 2 (vd: phieu_05 d2 'Dầu gội Sunsilk' → '- Dầu gội Sunsilk'; phieu_11 d3 'Nước mắm Nam Ngư' → 'Và Nước mắm Nam Ngư')
+- ma_lo: khác = 2 (vd: phieu_08 d4 'L078R' → 'LO7ER'; phieu_12 d1 'L097J' → 'LO97')
+- ma_lo: thiếu ký tự cuối = 1 (vd: phieu_04 d3 'L639J' → 'L639')
+- ten_tho: sai chữ hoa/thường = 1 (vd: phieu_06 d5 'Mì Hảo Hảo' → 'MÌ HẢO HẢO')
+- ten_tho: sai/mất dấu tiếng Việt = 1 (vd: phieu_14 d7 'Nước mắm Nam Ngư 500ml' → 'Nước măm Nam Ngư 500ml')
+
+**Spearman** (n = 15, chỉ tham khảo):
+
+- V1: co_chu_uoc_luong_px ~ tỷ lệ dòng đúng: ρ = +0.307, p = 0.265
+- V1: cao_chu_trung_vi_px ~ tỷ lệ dòng đúng: ρ = +0.176, p = 0.531
+- V1: so_diem_anh ~ tỷ lệ dòng đúng: ρ = -0.013, p = 0.964
+- V2: co_chu_uoc_luong_px ~ tỷ lệ dòng đúng: ρ = +0.651, p = 0.009
+- V2: cao_chu_trung_vi_px ~ tỷ lệ dòng đúng: ρ = +0.513, p = 0.051
+- V2: so_diem_anh ~ tỷ lệ dòng đúng: ρ = +0.248, p = 0.373
+- V3: co_chu_uoc_luong_px ~ tỷ lệ dòng đúng: ρ = +0.164, p = 0.558
+- V3: cao_chu_trung_vi_px ~ tỷ lệ dòng đúng: ρ = +0.298, p = 0.281
+- V3: so_diem_anh ~ tỷ lệ dòng đúng: ρ = +0.372, p = 0.172
+
+Xong 2026-11-16 12:14:31. Kết quả ở D:\KhoaLuan\App\WarehouseAI\backend\ketqua_ocr_v2

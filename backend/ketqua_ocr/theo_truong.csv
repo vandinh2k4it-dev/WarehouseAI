@@ -1,0 +1,25 @@
+﻿bien_the,truong,mo_ta,dung,tong,ty_le_pct,ktc95_duoi,ktc95_tren,sai,sai_1_ky_tu,sai_tu_2_ky_tu,cer_pct,chuan_hoa
+V1,ten_tho,"Tên (chuỗi OCR thô, trước RapidFuzz)",64,81,79.0,70.7,87.5,17,4,13,3.23,NFC + gộp khoảng trắng; phân biệt hoa/thường và dấu
+V1,ten_rf_db,"Tên sau RapidFuzz (danh mục CSDL 65 SP, đúng sản phẩm)",51,81,63.0,51.4,72.4,30,,,,"sản phẩm RapidFuzz chọn (token_sort_ratio, bỏ dấu, ngưỡng 0,75) thuộc tập ID chấp nhận; tên không có trong danh mục -> đúng khi trả None"
+V1,ten_rf_dong,Tên sau RapidFuzz (danh mục đóng = 46 tên trên phiếu),81,81,100.0,100.0,100.0,0,0,0,0.00,tên RapidFuzz chọn trong 46 tên trên phiếu == tên đáp án
+V1,so_luong,Số lượng,81,81,100.0,100.0,100.0,0,,,,giá trị số bằng nhau
+V1,ma_lo,Mã lô,78,81,96.3,90.9,100.0,3,1,2,1.14,NFC + bỏ khoảng trắng; phân biệt hoa/thường
+V1,hsd,HSD,81,81,100.0,100.0,100.0,0,,,,ngày (date) bằng nhau sau parse_date
+V1,ca_dong_tho,Cả dòng (tên thô + SL + lô + HSD),62,81,76.5,66.7,86.0,19,,,,4 trường đều đúng (tên thô)
+V1,ca_dong_rf,Cả dòng (tên sau RapidFuzz-CSDL + SL + lô + HSD),49,81,60.5,47.8,70.8,32,,,,4 trường đều đúng (tên sau RapidFuzz-CSDL)
+V2,ten_tho,"Tên (chuỗi OCR thô, trước RapidFuzz)",64,81,79.0,70.7,87.5,17,4,13,3.23,NFC + gộp khoảng trắng; phân biệt hoa/thường và dấu
+V2,ten_rf_db,"Tên sau RapidFuzz (danh mục CSDL 65 SP, đúng sản phẩm)",51,81,63.0,51.4,72.4,30,,,,"sản phẩm RapidFuzz chọn (token_sort_ratio, bỏ dấu, ngưỡng 0,75) thuộc tập ID chấp nhận; tên không có trong danh mục -> đúng khi trả None"
+V2,ten_rf_dong,Tên sau RapidFuzz (danh mục đóng = 46 tên trên phiếu),81,81,100.0,100.0,100.0,0,0,0,0.00,tên RapidFuzz chọn trong 46 tên trên phiếu == tên đáp án
+V2,so_luong,Số lượng,81,81,100.0,100.0,100.0,0,,,,giá trị số bằng nhau
+V2,ma_lo,Mã lô,62,81,76.5,62.3,87.9,19,14,5,5.47,NFC + bỏ khoảng trắng; phân biệt hoa/thường
+V2,hsd,HSD,81,81,100.0,100.0,100.0,0,,,,ngày (date) bằng nhau sau parse_date
+V2,ca_dong_tho,Cả dòng (tên thô + SL + lô + HSD),49,81,60.5,45.7,73.9,32,,,,4 trường đều đúng (tên thô)
+V2,ca_dong_rf,Cả dòng (tên sau RapidFuzz-CSDL + SL + lô + HSD),41,81,50.6,35.6,63.3,40,,,,4 trường đều đúng (tên sau RapidFuzz-CSDL)
+V3,ten_tho,"Tên (chuỗi OCR thô, trước RapidFuzz)",9,81,11.1,4.5,17.8,72,20,52,15.53,NFC + gộp khoảng trắng; phân biệt hoa/thường và dấu
+V3,ten_rf_db,"Tên sau RapidFuzz (danh mục CSDL 65 SP, đúng sản phẩm)",50,81,61.7,46.2,73.2,31,,,,"sản phẩm RapidFuzz chọn (token_sort_ratio, bỏ dấu, ngưỡng 0,75) thuộc tập ID chấp nhận; tên không có trong danh mục -> đúng khi trả None"
+V3,ten_rf_dong,Tên sau RapidFuzz (danh mục đóng = 46 tên trên phiếu),76,81,93.8,87.0,98.8,5,0,5,2.61,tên RapidFuzz chọn trong 46 tên trên phiếu == tên đáp án
+V3,so_luong,Số lượng,79,81,97.5,93.4,100.0,2,,,,giá trị số bằng nhau
+V3,ma_lo,Mã lô,79,81,97.5,93.4,100.0,2,0,2,2.28,NFC + bỏ khoảng trắng; phân biệt hoa/thường
+V3,hsd,HSD,79,81,97.5,93.4,100.0,2,,,,ngày (date) bằng nhau sau parse_date
+V3,ca_dong_tho,Cả dòng (tên thô + SL + lô + HSD),9,81,11.1,4.5,17.8,72,,,,4 trường đều đúng (tên thô)
+V3,ca_dong_rf,Cả dòng (tên sau RapidFuzz-CSDL + SL + lô + HSD),50,81,61.7,46.2,73.2,31,,,,4 trường đều đúng (tên sau RapidFuzz-CSDL)

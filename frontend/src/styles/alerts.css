@@ -124,7 +124,7 @@
     align-items: baseline;
     gap: 10px;
   }
-  /* Nút "Đã xử lý" nằm DƯỚI nội dung (thay vì bên phải làm nội dung bị ép thành cột hẹp) */
+  /* Nút "Xác nhận" nằm DƯỚI nội dung (thay vì bên phải làm nội dung bị ép thành cột hẹp) */
   .alertRow {
     flex-direction: column;
     align-items: stretch;

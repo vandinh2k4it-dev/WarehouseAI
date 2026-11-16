@@ -173,6 +173,7 @@ def alert_detail(alert_id: int, db: Session = Depends(get_db)):
         r = c.recon
         recon = schemas.AlertReconciliationInfo(
             id=r.id, status=r.status, receipt_total=float(r.receipt_total), camera_total=r.camera_total,
+            confirmed_quantity=r.confirmed_quantity,
             difference=float(r.difference), threshold_used=float(r.threshold_used),
             resolved_by=r.resolved_by, resolved_note=r.resolved_note, resolved_at=r.resolved_at,
         )

@@ -13,6 +13,22 @@ import DateCheckBanner from "./DateCheckBanner";
 //     số (không có phản hồi trực quan lúc quay, nhưng đáng tin cậy hơn nếu
 //     mạng yếu vì chỉ cần gửi đúng 1 lần).
 // (3) Nhập tay — gõ thẳng số đã đếm được, dùng khi số lượng ít.
+
+// Cấu hình đếm ở chế độ Quay video — khớp COUNT_PRESETS trong backend/camera/count_pipeline.py
+// (Bảng 3.11b). Mỗi cấu hình A–D mang trọn bộ conf + tham số ByteTrack + cách tính số đếm;
+// key "" = mặc định (hành vi cũ: conf theo thanh trượt, tracker carton_bytetrack.yaml, đếm số ID).
+const COUNT_CONFIGS = [
+  { key: "", label: "Mặc định", conf: null, hint: "Như trước đây: độ nhạy theo thanh trượt, đếm mỗi mã theo dõi (track ID) là 1 thùng." },
+  { key: "A", label: "Ban đầu", conf: 0.3, hint: "Cấu hình ban đầu (conf 0,30; high 0,25; low 0,10; new 0,25; match 0,7) — để đối chiếu." },
+  { key: "B", label: "ByteTrack đã sửa", conf: 0.1, hint: "conf 0,10; high 0,50; low 0,10; new 0,60; match 0,8 — sửa ba điểm bất hợp lý của ByteTrack." },
+  { key: "C", label: "B + L_min", conf: 0.1, hint: "Như B, và loại ID tồn tại ngắn hơn ⌈0,5 · fps⌉ khung — giảm đếm thừa do ID ngắn." },
+  { key: "D", label: "C + vạch ảo", conf: 0.1, hint: "Như C, và chỉ đếm khi tâm thùng đi qua vạch ảo." },
+];
+const LINE_AXES = [
+  { key: "y", label: "Vạch ngang (thùng đi lên/xuống)" },
+  { key: "x", label: "Vạch dọc (thùng đi trái/phải)" },
+];
+
 export default function CountingScreen({ session, expectedQuantity, label, onDone, onCancel }) {
   const [mode, setMode] = useState("live"); // live | video | manual
   const [status, setStatus] = useState("idle"); // idle | uploading | done | error
@@ -21,6 +37,11 @@ export default function CountingScreen({ session, expectedQuantity, label, onDon
   const [errorMsg, setErrorMsg] = useState("");
   const inputRef = useRef(null);
   const [videoConf, setVideoConf] = useState(0.5); // độ nhạy phát hiện cho chế độ Quay video — khớp mặc định 0.5 bên backend
+  // Cấu hình đếm cho chế độ Quay video — "" = mặc định (hành vi cũ); vạch ảo mặc định: DỌC ở 50% chiều ngang (Bảng 3.11b).
+  const [countConfig, setCountConfig] = useState("");
+  const [lineAxis, setLineAxis] = useState("x");
+  const [lineFrac, setLineFrac] = useState(0.5);
+  const presetConf = COUNT_CONFIGS.find((c) => c.key === countConfig)?.conf ?? null; // conf cố định của cấu hình A–D
   const [showPrintReceipt, setShowPrintReceipt] = useState(false);
   const [elapsedSec, setElapsedSec] = useState(0); // đồng hồ chạy lúc đang chờ tải lên & đếm
   const [totalSec, setTotalSec] = useState(null); // tổng thời gian chờ (tải lên + xử lý), đo phía trình duyệt
@@ -53,7 +74,8 @@ export default function CountingScreen({ session, expectedQuantity, label, onDon
     setStatus("uploading");
     setErrorMsg("");
     try {
-      const res = await api.countVideo(session.id, file, 0, videoConf);
+      // Chọn cấu hình A–D: không gửi conf để backend dùng đúng conf của cấu hình đó.
+      const res = await api.countVideo(session.id, file, 0, countConfig ? null : videoConf, { countConfig, lineAxis, lineFrac });
       stopTiming();
       setResult(res);
       setStatus("done");
@@ -151,21 +173,80 @@ export default function CountingScreen({ session, expectedQuantity, label, onDon
               <div className="confSlider">
                 <div className="confSlider-row">
                   <span>Độ nhạy phát hiện</span>
-                  <span className="mono">{videoConf.toFixed(2)}</span>
+                  <span className="mono">{(presetConf ?? videoConf).toFixed(2)}</span>
                 </div>
                 <input
                   type="range"
-                  min="0.15"
+                  min="0.1"
                   max="0.8"
                   step="0.05"
-                  value={videoConf}
+                  value={presetConf ?? videoConf}
+                  disabled={presetConf != null}
+                  aria-label="Độ nhạy phát hiện"
                   onChange={(e) => setVideoConf(parseFloat(e.target.value))}
                 />
                 <div className="confSlider-hint">
-                  Kéo trái nếu model đang BỎ SÓT nhiều thùng — kéo phải nếu đang NHẬN NHẦM tường/tủ
-                  máy/vật khác thành thùng (thường nhận nhầm có độ tin cậy thấp hơn thùng thật, tăng
-                  ngưỡng giúp lọc bớt nhưng không loại được hết mọi trường hợp).
+                  {presetConf != null
+                    ? `Đang khoá theo cấu hình ${countConfig} (conf ${presetConf.toFixed(2)}). Chọn "Mặc định" để tự chỉnh.`
+                    : "Kéo trái nếu model đang BỎ SÓT nhiều thùng — kéo phải nếu đang NHẬN NHẦM tường/tủ máy/vật khác thành thùng (thường nhận nhầm có độ tin cậy thấp hơn thùng thật, tăng ngưỡng giúp lọc bớt nhưng không loại được hết mọi trường hợp)."}
                 </div>
+              </div>
+              <div className="confSlider">
+                <div className="confSlider-row">
+                  <span>Cấu hình đếm</span>
+                  <span className="mono">{countConfig || "Mặc định"}</span>
+                </div>
+                <div className="chips" role="radiogroup" aria-label="Cấu hình đếm">
+                  {COUNT_CONFIGS.map((c) => (
+                    <button
+                      key={c.key}
+                      type="button"
+                      role="radio"
+                      aria-checked={countConfig === c.key}
+                      className={`chip${countConfig === c.key ? " active" : ""}`}
+                      onClick={() => setCountConfig(c.key)}
+                    >
+                      {c.key || c.label}
+                    </button>
+                  ))}
+                </div>
+                <div className="confSlider-hint">
+                  {(() => {
+                    const c = COUNT_CONFIGS.find((x) => x.key === countConfig);
+                    return c.key ? `${c.key} · ${c.label}: ${c.hint}` : c.hint;
+                  })()}
+                </div>
+                {countConfig === "D" && (
+                  <>
+                    <div className="chips" role="radiogroup" aria-label="Hướng vạch ảo">
+                      {LINE_AXES.map((a) => (
+                        <button
+                          key={a.key}
+                          type="button"
+                          role="radio"
+                          aria-checked={lineAxis === a.key}
+                          className={`chip${lineAxis === a.key ? " active" : ""}`}
+                          onClick={() => setLineAxis(a.key)}
+                        >
+                          {a.label}
+                        </button>
+                      ))}
+                    </div>
+                    <div className="confSlider-row">
+                      <span>Vị trí vạch {lineAxis === "y" ? "(tính từ trên xuống)" : "(tính từ trái sang)"}</span>
+                      <span className="mono">{Math.round(lineFrac * 100)}%</span>
+                    </div>
+                    <input
+                      type="range"
+                      min="0.1"
+                      max="0.9"
+                      step="0.05"
+                      value={lineFrac}
+                      aria-label="Vị trí vạch ảo"
+                      onChange={(e) => setLineFrac(parseFloat(e.target.value))}
+                    />
+                  </>
+                )}
               </div>
               <div className="scanBtnRow">
                 <label className="camBtn">

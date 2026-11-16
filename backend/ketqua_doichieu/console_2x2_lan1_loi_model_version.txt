@@ -1,0 +1,167 @@
+
+===== Thí nghiệm 2x2 bắt đầu 2026-11-16 14:22:41 =====
+Số thật Q: D:\KhoaLuan\App\WarehouseAI\giao_viec_claude\giao_viec_claude\gt.csv -> video1=34, video3=12, video5=13, video6=29, video7=15, video9=27, video10=18, video13=26, video15=6, video16=5
+NOTICE:  database "warehouse_db_tn_2x2" does not exist, skipping
+Khôi phục warehouse_db_tn_2x2 từ backup\truoc_sua_doichieu.sql (1.2s), đã xoá push_subscriptions
+Mô hình: D:\KhoaLuan\App\WarehouseAI\backend\models/carton_counter_best_yolov8s.pt
+D:\KhoaLuan\App\WarehouseAI\backend\venv\Lib\site-packages\pydantic\_internal\_fields.py:132: UserWarning: Field "model_version" in CameraSegmentStopRequest has conflict with protected namespace "model_".
+
+You may be able to resolve this warning by setting `model_config['protected_namespaces'] = ()`.
+  warnings.warn(
+[count-config] nhận: count_config='A' model=D:\KhoaLuan\App\WarehouseAI\backend\models/carton_counter_best_yolov8s.pt conf=0.3 iou=0.45 line_axis=y line_frac=0.5 tracker_yaml=C:\Users\ACER\AppData\Local\Temp\warehouse_bytetrack_A.yaml
+[count-config] tracker đã nạp: BYTETracker id=0x1dbadb25ee0 track_high=0.25 track_low=0.1 new_track=0.25 match=0.7 buffer=150 conf=0.3 frame_id=1 (1 = tracker mới, không giữ từ yêu cầu trước)
+[count-config] kết quả: Counter.result('A') = 229 (L_min=11, fps=21.20, W×H=1280×720, 229 ID, 329 khung); theo cấu hình: {'A': 229}
+Traceback (most recent call last):
+  File "D:\KhoaLuan\App\WarehouseAI\backend\venv\Lib\site-packages\sqlalchemy\engine\base.py", line 1969, in _exec_single_context
+    self.dialect.do_execute(
+  File "D:\KhoaLuan\App\WarehouseAI\backend\venv\Lib\site-packages\sqlalchemy\engine\default.py", line 952, in do_execute
+    cursor.execute(statement, parameters)
+psycopg2.errors.StringDataRightTruncation: value too long for type character varying(64)
+
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "<frozen runpy>", line 198, in _run_module_as_main
+  File "<frozen runpy>", line 88, in _run_code
+  File "D:\KhoaLuan\App\WarehouseAI\backend\thucnghiem\doichieu_2x2_chay.py", line 138, in <module>
+    main()
+  File "D:\KhoaLuan\App\WarehouseAI\backend\thucnghiem\doichieu_2x2_chay.py", line 105, in main
+    r = client.post(f"/camera-sessions/{sid}/count-video",
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\KhoaLuan\App\WarehouseAI\backend\venv\Lib\site-packages\starlette\testclient.py", line 538, in post
+    return super().post(
+           ^^^^^^^^^^^^^
+  File "D:\KhoaLuan\App\WarehouseAI\backend\venv\Lib\site-packages\httpx\_client.py", line 1144, in post
+    return self.request(
+           ^^^^^^^^^^^^^
+  File "D:\KhoaLuan\App\WarehouseAI\backend\venv\Lib\site-packages\starlette\testclient.py", line 437, in request
+    return super().request(
+           ^^^^^^^^^^^^^^^^
+  File "D:\KhoaLuan\App\WarehouseAI\backend\venv\Lib\site-packages\httpx\_client.py", line 825, in request
+    return self.send(request, auth=auth, follow_redirects=follow_redirects)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\KhoaLuan\App\WarehouseAI\backend\venv\Lib\site-packages\httpx\_client.py", line 914, in send
+    response = self._send_handling_auth(
+               ^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\KhoaLuan\App\WarehouseAI\backend\venv\Lib\site-packages\httpx\_client.py", line 942, in _send_handling_auth
+    response = self._send_handling_redirects(
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\KhoaLuan\App\WarehouseAI\backend\venv\Lib\site-packages\httpx\_client.py", line 979, in _send_handling_redirects
+    response = self._send_single_request(request)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\KhoaLuan\App\WarehouseAI\backend\venv\Lib\site-packages\httpx\_client.py", line 1014, in _send_single_request
+    response = transport.handle_request(request)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\KhoaLuan\App\WarehouseAI\backend\venv\Lib\site-packages\starlette\testclient.py", line 340, in handle_request
+    raise exc
+  File "D:\KhoaLuan\App\WarehouseAI\backend\venv\Lib\site-packages\starlette\testclient.py", line 337, in handle_request
+    portal.call(self.app, scope, receive, send)
+  File "D:\KhoaLuan\App\WarehouseAI\backend\venv\Lib\site-packages\anyio\from_thread.py", line 340, in call
+    return cast(T_Retval, self.start_task_soon(func, *args).result())
+                          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\ACER\AppData\Local\Programs\Python\Python312\Lib\concurrent\futures\_base.py", line 456, in result
+    return self.__get_result()
+           ^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\ACER\AppData\Local\Programs\Python\Python312\Lib\concurrent\futures\_base.py", line 401, in __get_result
+    raise self._exception
+  File "D:\KhoaLuan\App\WarehouseAI\backend\venv\Lib\site-packages\anyio\from_thread.py", line 265, in _call_func
+    retval = await retval_or_awaitable
+             ^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\KhoaLuan\App\WarehouseAI\backend\venv\Lib\site-packages\fastapi\applications.py", line 1054, in __call__
+    await super().__call__(scope, receive, send)
+  File "D:\KhoaLuan\App\WarehouseAI\backend\venv\Lib\site-packages\starlette\applications.py", line 112, in __call__
+    await self.middleware_stack(scope, receive, send)
+  File "D:\KhoaLuan\App\WarehouseAI\backend\venv\Lib\site-packages\starlette\middleware\errors.py", line 187, in __call__
+    raise exc
+  File "D:\KhoaLuan\App\WarehouseAI\backend\venv\Lib\site-packages\starlette\middleware\errors.py", line 165, in __call__
+    await self.app(scope, receive, _send)
+  File "D:\KhoaLuan\App\WarehouseAI\backend\venv\Lib\site-packages\starlette\middleware\cors.py", line 85, in __call__
+    await self.app(scope, receive, send)
+  File "D:\KhoaLuan\App\WarehouseAI\backend\venv\Lib\site-packages\starlette\middleware\exceptions.py", line 62, in __call__
+    await wrap_app_handling_exceptions(self.app, conn)(scope, receive, send)
+  File "D:\KhoaLuan\App\WarehouseAI\backend\venv\Lib\site-packages\starlette\_exception_handler.py", line 53, in wrapped_app
+    raise exc
+  File "D:\KhoaLuan\App\WarehouseAI\backend\venv\Lib\site-packages\starlette\_exception_handler.py", line 42, in wrapped_app
+    await app(scope, receive, sender)
+  File "D:\KhoaLuan\App\WarehouseAI\backend\venv\Lib\site-packages\starlette\routing.py", line 714, in __call__
+    await self.middleware_stack(scope, receive, send)
+  File "D:\KhoaLuan\App\WarehouseAI\backend\venv\Lib\site-packages\starlette\routing.py", line 734, in app
+    await route.handle(scope, receive, send)
+  File "D:\KhoaLuan\App\WarehouseAI\backend\venv\Lib\site-packages\starlette\routing.py", line 288, in handle
+    await self.app(scope, receive, send)
+  File "D:\KhoaLuan\App\WarehouseAI\backend\venv\Lib\site-packages\starlette\routing.py", line 76, in app
+    await wrap_app_handling_exceptions(app, request)(scope, receive, send)
+  File "D:\KhoaLuan\App\WarehouseAI\backend\venv\Lib\site-packages\starlette\_exception_handler.py", line 53, in wrapped_app
+    raise exc
+  File "D:\KhoaLuan\App\WarehouseAI\backend\venv\Lib\site-packages\starlette\_exception_handler.py", line 42, in wrapped_app
+    await app(scope, receive, sender)
+  File "D:\KhoaLuan\App\WarehouseAI\backend\venv\Lib\site-packages\starlette\routing.py", line 73, in app
+    response = await f(request)
+               ^^^^^^^^^^^^^^^^
+  File "D:\KhoaLuan\App\WarehouseAI\backend\venv\Lib\site-packages\fastapi\routing.py", line 301, in app
+    raw_response = await run_endpoint_function(
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\KhoaLuan\App\WarehouseAI\backend\venv\Lib\site-packages\fastapi\routing.py", line 214, in run_endpoint_function
+    return await run_in_threadpool(dependant.call, **values)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\KhoaLuan\App\WarehouseAI\backend\venv\Lib\site-packages\starlette\concurrency.py", line 37, in run_in_threadpool
+    return await anyio.to_thread.run_sync(func)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\KhoaLuan\App\WarehouseAI\backend\venv\Lib\site-packages\anyio\to_thread.py", line 65, in run_sync
+    return await get_async_backend().run_sync_in_worker_thread(
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\KhoaLuan\App\WarehouseAI\backend\venv\Lib\site-packages\anyio\_backends\_asyncio.py", line 2706, in run_sync_in_worker_thread
+    return await future
+           ^^^^^^^^^^^^
+  File "D:\KhoaLuan\App\WarehouseAI\backend\venv\Lib\site-packages\anyio\_backends\_asyncio.py", line 1100, in run
+    result = context.run(func, *args)
+             ^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\KhoaLuan\App\WarehouseAI\backend\app\routers\camera.py", line 557, in count_video_segment
+    stop_result = _finalize_stop(
+                  ^^^^^^^^^^^^^^^
+  File "D:\KhoaLuan\App\WarehouseAI\backend\app\routers\camera.py", line 238, in _finalize_stop
+    db.flush()
+  File "D:\KhoaLuan\App\WarehouseAI\backend\venv\Lib\site-packages\sqlalchemy\orm\session.py", line 4353, in flush
+    self._flush(objects)
+  File "D:\KhoaLuan\App\WarehouseAI\backend\venv\Lib\site-packages\sqlalchemy\orm\session.py", line 4488, in _flush
+    with util.safe_reraise():
+  File "D:\KhoaLuan\App\WarehouseAI\backend\venv\Lib\site-packages\sqlalchemy\util\langhelpers.py", line 122, in __exit__
+    raise exc_value.with_traceback(exc_tb)
+  File "D:\KhoaLuan\App\WarehouseAI\backend\venv\Lib\site-packages\sqlalchemy\orm\session.py", line 4449, in _flush
+    flush_context.execute()
+  File "D:\KhoaLuan\App\WarehouseAI\backend\venv\Lib\site-packages\sqlalchemy\orm\unitofwork.py", line 465, in execute
+    rec.execute(self)
+  File "D:\KhoaLuan\App\WarehouseAI\backend\venv\Lib\site-packages\sqlalchemy\orm\unitofwork.py", line 641, in execute
+    util.preloaded.orm_persistence.save_obj(
+  File "D:\KhoaLuan\App\WarehouseAI\backend\venv\Lib\site-packages\sqlalchemy\orm\persistence.py", line 86, in save_obj
+    _emit_update_statements(
+  File "D:\KhoaLuan\App\WarehouseAI\backend\venv\Lib\site-packages\sqlalchemy\orm\persistence.py", line 913, in _emit_update_statements
+    c = connection.execute(
+        ^^^^^^^^^^^^^^^^^^^
+  File "D:\KhoaLuan\App\WarehouseAI\backend\venv\Lib\site-packages\sqlalchemy\engine\base.py", line 1421, in execute
+    return meth(
+           ^^^^^
+  File "D:\KhoaLuan\App\WarehouseAI\backend\venv\Lib\site-packages\sqlalchemy\sql\elements.py", line 526, in _execute_on_connection
+    return connection._execute_clauseelement(
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\KhoaLuan\App\WarehouseAI\backend\venv\Lib\site-packages\sqlalchemy\engine\base.py", line 1643, in _execute_clauseelement
+    ret = self._execute_context(
+          ^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\KhoaLuan\App\WarehouseAI\backend\venv\Lib\site-packages\sqlalchemy\engine\base.py", line 1848, in _execute_context
+    return self._exec_single_context(
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\KhoaLuan\App\WarehouseAI\backend\venv\Lib\site-packages\sqlalchemy\engine\base.py", line 1988, in _exec_single_context
+    self._handle_dbapi_exception(
+  File "D:\KhoaLuan\App\WarehouseAI\backend\venv\Lib\site-packages\sqlalchemy\engine\base.py", line 2365, in _handle_dbapi_exception
+    raise sqlalchemy_exception.with_traceback(exc_info[2]) from e
+  File "D:\KhoaLuan\App\WarehouseAI\backend\venv\Lib\site-packages\sqlalchemy\engine\base.py", line 1969, in _exec_single_context
+    self.dialect.do_execute(
+  File "D:\KhoaLuan\App\WarehouseAI\backend\venv\Lib\site-packages\sqlalchemy\engine\default.py", line 952, in do_execute
+    cursor.execute(statement, parameters)
+sqlalchemy.exc.DataError: (psycopg2.errors.StringDataRightTruncation) value too long for type character varying(64)
+
+[SQL: UPDATE camera_count_sessions SET video_path=%(video_path)s, counted_quantity=%(counted_quantity)s, avg_detection_confidence=%(avg_detection_confidence)s, model_version=%(model_version)s, ended_at=%(ended_at)s WHERE camera_count_sessions.id = %(camera_count_sessions_id)s]
+[parameters: {'video_path': 'uploads\\camera_videos\\session_953_1794813772_video1.mp4', 'counted_quantity': 229, 'avg_detection_confidence': 0.748, 'model_version': 'D:\\KhoaLuan\\App\\WarehouseAI\\backend\\models/carton_counter_best_yolov8s.pt', 'ended_at': datetime.datetime(2026, 11, 16, 7, 23, 32, 578255, tzinfo=datetime.timezone.utc), 'camera_count_sessions_id': 953}]
+(Background on this error at: https://sqlalche.me/e/20/9h9h)
+[annotated-video] Đã chuyển đổi sang H.264 + phục vụ -> /media/annotated/session_953.mp4

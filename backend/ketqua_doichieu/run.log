@@ -50,3 +50,20 @@ video16 Q=5 cfg=B: Q̂=12 (B, conf 0.1, theo cấu hình {'B': 12, 'C': 10, 'D':
 video16 Q=5 cfg=C: Q̂=10 (C, conf 0.1, theo cấu hình {'B': 12, 'C': 10, 'D': 1}) -> flagged; 32.3s; bỏ d=[0] (<=0)
 video16 Q=5 cfg=D: Q̂=1 (D, conf 0.1, theo cấu hình {'B': 12, 'C': 10, 'D': 1}) -> flagged; 30.6s; bỏ d=[0] (<=0)
 Xong 2026-11-16 14:53:37: 276 dòng -> D:\KhoaLuan\App\WarehouseAI\backend\ketqua_doichieu\ket_qua_theo_dong.csv
+
+===== Thí nghiệm 2x2 bắt đầu 2026-11-16 15:00:58 =====
+Số thật Q: D:\KhoaLuan\App\WarehouseAI\giao_viec_claude\giao_viec_claude\gt.csv -> video1=34, video3=12, video5=13, video6=29, video7=15, video9=27, video10=18, video13=26, video15=6, video16=5
+Khôi phục warehouse_db_tn_2x2_d từ backup\truoc_sua_doichieu.sql (1.6s), đã xoá push_subscriptions
+Cấu hình: D; vạch ảo: x@0.5
+Mô hình: models/carton_counter_best_yolov8s.pt (file D:\KhoaLuan\App\WarehouseAI\backend\models/carton_counter_best_yolov8s.pt)
+video1 Q=34 cfg=D: Q̂=12 (D, conf 0.1, theo cấu hình {'B': 62, 'C': 54, 'D': 12}) -> flagged; 46.8s
+video3 Q=12 cfg=D: Q̂=5 (D, conf 0.1, theo cấu hình {'B': 14, 'C': 12, 'D': 5}) -> flagged; 31.9s
+video5 Q=13 cfg=D: Q̂=4 (D, conf 0.1, theo cấu hình {'B': 20, 'C': 20, 'D': 4}) -> flagged; 69.3s
+video6 Q=29 cfg=D: Q̂=14 (D, conf 0.1, theo cấu hình {'B': 52, 'C': 37, 'D': 14}) -> flagged; 27.6s
+video7 Q=15 cfg=D: Q̂=16 (D, conf 0.1, theo cấu hình {'B': 34, 'C': 32, 'D': 16}) -> flagged; 43.3s
+video9 Q=27 cfg=D: Q̂=13 (D, conf 0.1, theo cấu hình {'B': 71, 'C': 63, 'D': 13}) -> flagged; 65.3s
+video10 Q=18 cfg=D: Q̂=4 (D, conf 0.1, theo cấu hình {'B': 32, 'C': 32, 'D': 4}) -> flagged; 42.7s
+video13 Q=26 cfg=D: Q̂=20 (D, conf 0.1, theo cấu hình {'B': 52, 'C': 47, 'D': 20}) -> flagged; 52.0s
+video15 Q=6 cfg=D: Q̂=3 (D, conf 0.1, theo cấu hình {'B': 15, 'C': 12, 'D': 3}) -> flagged; 23.3s
+video16 Q=5 cfg=D: Q̂=3 (D, conf 0.1, theo cấu hình {'B': 12, 'C': 10, 'D': 3}) -> flagged; 32.2s; bỏ d=[0] (<=0)
+Xong 2026-11-16 15:08:20: 69 dòng -> D:\KhoaLuan\App\WarehouseAI\backend\ketqua_doichieu\ket_qua_theo_dong_D_vachdoc.csv

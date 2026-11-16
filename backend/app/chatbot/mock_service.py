@@ -85,19 +85,25 @@ def mock_ask(db: Session, user_message: str, history: list[dict] | None = None) 
 
     elif any(k in norm_msg for k in ["canh bao"]):
         result = run("get_open_alerts")
-        if not result:
+        if not result["total_count"]:
             reply = "[MOCK] Không có cảnh báo nào đang mở."
         else:
-            lines = [f"- [{r['type']}/{r['severity']}] {r['message']}" for r in result]
-            reply = "[MOCK] Cảnh báo đang mở:\n" + "\n".join(lines)
+            lines = [f"- [{r['type']}/{r['severity']}] {r['message']}" for r in result["alerts"]]
+            reply = (
+                f"[MOCK] Có {result['total_count']} cảnh báo đang mở "
+                f"(hiển thị {result['returned']} mới nhất):\n" + "\n".join(lines)
+            )
 
     elif any(k in norm_msg for k in ["lech", "doi chieu", "khong khop"]):
         result = run("get_recent_discrepancies")
-        if not result:
+        if not result["total_count"]:
             reply = "[MOCK] Không có lần đối chiếu nào bị lệch gần đây."
         else:
-            lines = [f"- Phiếu #{r['receipt_id']}: phiếu ghi {r['receipt_total']}, camera đếm {r['camera_total']} (lệch {r['difference']})" for r in result]
-            reply = "[MOCK] Các lần đối chiếu bị lệch gần đây:\n" + "\n".join(lines)
+            lines = [f"- Phiếu #{r['receipt_id']}: phiếu ghi {r['receipt_total']}, camera đếm {r['camera_total']} (lệch {r['difference']})" for r in result["discrepancies"]]
+            reply = (
+                f"[MOCK] Có {result['total_count']} lần đối chiếu bị lệch "
+                f"(hiển thị {result['returned']} gần nhất):\n" + "\n".join(lines)
+            )
 
     elif "phieu" in norm_msg:
         id_match = re.search(r"#?(\d+)", norm_msg)

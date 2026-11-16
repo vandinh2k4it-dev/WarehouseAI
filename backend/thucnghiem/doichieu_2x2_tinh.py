@@ -61,7 +61,19 @@ def boot(rows, flag, videos, rng_idx):
 
 
 def main():
-    rows = list(csv.DictReader(open(os.path.join(OUT, "ket_qua_theo_dong.csv"), encoding="utf-8-sig")))
+    import argparse
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--vao", default="ket_qua_theo_dong.csv",
+                    help="1 hoặc nhiều file trong ketqua_doichieu, dạng ten.csv[:CẤU_HÌNH,...], cách nhau dấu ;")
+    ap.add_argument("--hau-to", default="", help="hậu tố tên file ra, vd _Dvachdoc")
+    args = ap.parse_args()
+    rows = []
+    for item in args.vao.split(";"):
+        ten, _, chon = item.partition(":")
+        keep = set(chon.split(",")) if chon else None
+        rows += [r for r in csv.DictReader(open(os.path.join(OUT, ten), encoding="utf-8-sig"))
+                 if keep is None or r["cau_hinh"] in keep]
+    H = args.hau_to
     for r in rows:
         for k in ("Q", "d", "delta", "Q_hat"):
             r[k] = int(r[k])
@@ -99,9 +111,9 @@ def main():
         md.append(f"| {cfg} | {c['TP']} | {c['FN']} | {c['FP']} | {c['TN']} | {pct(dr)} {rec['DR_wilson']} {rec['DR_bootstrap_video']} | "
                   f"{pct(far)} {rec['FAR_wilson']} {rec['FAR_bootstrap_video']} | {rec['DR_muc1']} | {rec['DR_muc2']} | {rec['DR_muc5']} |")
 
-    with open(os.path.join(OUT, "bang_2x2.csv"), "w", encoding="utf-8-sig", newline="") as f:
+    with open(os.path.join(OUT, f"bang_2x2{H}.csv"), "w", encoding="utf-8-sig", newline="") as f:
         w = csv.DictWriter(f, fieldnames=list(bang[0])); w.writeheader(); w.writerows(bang)
-    with open(os.path.join(OUT, "tong_hop.csv"), "w", encoding="utf-8-sig", newline="") as f:
+    with open(os.path.join(OUT, f"tong_hop{H}.csv"), "w", encoding="utf-8-sig", newline="") as f:
         w = csv.DictWriter(f, fieldnames=list(tong[0])); w.writeheader(); w.writerows(tong)
 
     # mô phỏng ngưỡng tuyệt đối k (offline)
@@ -116,7 +128,7 @@ def main():
             mp.append(dict(cau_hinh=cfg, k=k, **c, DR_pct=pct(dr), DR_wilson=f"[{pct(wd[0])}–{pct(wd[1])}]",
                            FAR_pct=pct(far), FAR_wilson=f"[{pct(wf[0])}–{pct(wf[1])}]", ghi_chu="mô phỏng offline từ Q̂, không phải hành vi đã cài đặt"))
             md2.append(f"| {cfg} | {k} | {c['TP']} | {c['FN']} | {c['FP']} | {c['TN']} | {pct(dr)} {mp[-1]['DR_wilson']} | {pct(far)} {mp[-1]['FAR_wilson']} |")
-    with open(os.path.join(OUT, "mo_phong_nguong.csv"), "w", encoding="utf-8-sig", newline="") as f:
+    with open(os.path.join(OUT, f"mo_phong_nguong{H}.csv"), "w", encoding="utf-8-sig", newline="") as f:
         w = csv.DictWriter(f, fieldnames=list(mp[0])); w.writeheader(); w.writerows(mp)
 
     # Q̂ theo video x cấu hình + so với v2
@@ -134,7 +146,7 @@ def main():
             qh.append(dict(video=v, Q=r0[c]["Q"], cau_hinh=c, Q_hat=a, Q_hat_v2=b, khac_v2=int(b is not None and a != b)))
             cells.append(f"{a} ({b})" + (" ≠" if b is not None and a != b else ""))
         md3.append(f"| {v} | {r0['A']['Q']} | " + " | ".join(cells) + " |")
-    with open(os.path.join(OUT, "q_hat_theo_video.csv"), "w", encoding="utf-8-sig", newline="") as f:
+    with open(os.path.join(OUT, f"q_hat_theo_video{H}.csv"), "w", encoding="utf-8-sig", newline="") as f:
         w = csv.DictWriter(f, fieldnames=list(qh[0])); w.writeheader(); w.writerows(qh)
 
     duong = defaultdict(int)
@@ -146,7 +158,7 @@ def main():
                  f"số alert không khớp trạng thái: {len(alert_sai)} dòng; Q̂ khác v2: {sum(x['khac_v2'] for x in qh)}/{len(qh)}")
     md.insert(2, "")
     txt = "\n".join(md + md2 + md3) + "\n"
-    open(os.path.join(OUT, "tom_tat.md"), "w", encoding="utf-8").write(txt)
+    open(os.path.join(OUT, f"tom_tat{H}.md"), "w", encoding="utf-8").write(txt)
     print(txt)
 
 

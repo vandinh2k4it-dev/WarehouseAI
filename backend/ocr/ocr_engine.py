@@ -33,7 +33,7 @@ from dataclasses import dataclass, field
 from datetime import date
 from typing import Optional
 
-from ocr.postprocess import parse_date, parse_batch_code, parse_quantity, match_product_name
+from ocr.postprocess import parse_date, parse_batch_code, parse_batch_code_raw, parse_quantity, match_product_name
 
 # --- Vá tương thích Pillow >=10.0 ---
 # Image.ANTIALIAS bị XOÁ HẲN khỏi Pillow từ bản 10.0 (đổi tên thành
@@ -90,10 +90,11 @@ def _looks_like_footer(text: str) -> bool:
 class ReceiptLineResult:
     product_name_raw: str
     quantity: Optional[float]
-    batch_code: Optional[str]
+    batch_code: Optional[str]  # đã hậu xử lý (fix_lot)
     expiry_date: Optional[date]
     match_score: Optional[float] = None
     field_confidence: dict = field(default_factory=dict)
+    batch_code_raw: Optional[str] = None  # mã lô thô trước hậu xử lý — để báo cáo trước/sau
 
 
 @dataclass
@@ -326,6 +327,7 @@ class ReceiptOCREngine:
                         product_name_raw=name_txt.strip(),
                         quantity=parse_quantity(qty_txt),
                         batch_code=parse_batch_code(batch_txt),
+                        batch_code_raw=parse_batch_code_raw(batch_txt),
                         expiry_date=parse_date(exp_txt),
                         match_score=score,
                         field_confidence={

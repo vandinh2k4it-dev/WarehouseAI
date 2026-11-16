@@ -170,11 +170,17 @@ export const api = {
 
   // Quay video xong -> upload thẳng, backend tự đếm (YOLOv8+ByteTrack) rồi
   // tự đối chiếu luôn — chỉ 1 lần gọi, không cần round-trip riêng.
-  countVideo: async (sessionId, videoFile, thresholdPct = 0, conf = 0.5) => {
+  // countOptions: { countConfig: "A"|"B"|"C"|"D"|"", lineAxis: "y"|"x", lineFrac: 0-1 } — cấu hình
+  // đếm (Bảng 3.11b). countConfig rỗng = hành vi cũ. conf = null -> không gửi, backend lấy
+  // conf theo cấu hình (A 0.30, B/C/D 0.10) hoặc 0.5 nếu không chọn cấu hình.
+  countVideo: async (sessionId, videoFile, thresholdPct = 0, conf = 0.5, countOptions = {}) => {
     const form = new FormData();
     form.append("file", videoFile);
     form.append("threshold_pct", String(thresholdPct));
-    form.append("conf", String(conf));
+    if (conf != null) form.append("conf", String(conf));
+    if (countOptions.countConfig) form.append("count_config", countOptions.countConfig);
+    if (countOptions.lineAxis) form.append("line_axis", countOptions.lineAxis);
+    if (countOptions.lineFrac != null) form.append("line_frac", String(countOptions.lineFrac));
     const res = await fetch(`${API_BASE}/camera-sessions/${sessionId}/count-video`, {
       method: "POST",
       body: form,

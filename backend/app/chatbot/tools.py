@@ -142,23 +142,29 @@ def get_expiring_soon(db: Session, days: int = 30) -> list[dict]:
     ]
 
 
-def get_open_alerts(db: Session, alert_type: str | None = None) -> list[dict]:
+def get_open_alerts(db: Session, alert_type: str | None = None) -> dict:
     """Danh sách cảnh báo đang mở (chưa xử lý) — low_stock / expiring_soon / discrepancy.
-    alert_type=None nghĩa là lấy tất cả loại."""
+    alert_type=None nghĩa là lấy tất cả loại. Danh sách chỉ trả tối đa 20 cảnh
+    báo mới nhất; total_count là TỔNG số thật (đếm trước khi cắt)."""
     q = db.query(models.Alert).filter(models.Alert.status == "open")
     if alert_type:
         q = q.filter(models.Alert.alert_type == alert_type)
+    total = q.count()
     alerts = q.order_by(models.Alert.created_at.desc()).limit(20).all()
-    return [
-        {
-            "id": a.id,
-            "type": a.alert_type,
-            "severity": a.severity,
-            "message": a.message,
-            "created_at": a.created_at.isoformat() if a.created_at else None,
-        }
-        for a in alerts
-    ]
+    return {
+        "total_count": total,
+        "returned": len(alerts),
+        "alerts": [
+            {
+                "id": a.id,
+                "type": a.alert_type,
+                "severity": a.severity,
+                "message": a.message,
+                "created_at": a.created_at.isoformat() if a.created_at else None,
+            }
+            for a in alerts
+        ],
+    }
 
 
 def get_receipt_status(db: Session, receipt_id: int | None = None, receipt_code: str | None = None) -> dict:
@@ -195,26 +201,53 @@ def get_receipt_status(db: Session, receipt_id: int | None = None, receipt_code:
     }
 
 
-def get_recent_discrepancies(db: Session, limit: int = 10) -> list[dict]:
-    """Các lần đối chiếu camera-phiếu nhập bị lệch (flagged), gần đây nhất."""
-    rows = (
-        db.query(models.Reconciliation)
-        .filter(models.Reconciliation.status != "matched")
-        .order_by(models.Reconciliation.created_at.desc())
-        .limit(limit)
+_DISCREPANCY_STATUS = {
+    "flagged": ("flagged",),                                 # chưa xử lý
+    "resolved": ("resolved_manual", "resolved_override"),    # đã xử lý
+    # mọi trạng thái khác matched; superseded = phiên đã được đếm lại
+    "all": ("flagged", "resolved_manual", "resolved_override", "superseded"),
+}
+
+
+def get_recent_discrepancies(db: Session, limit: int = 10, status: str = "all") -> dict:
+    """Các lần đối chiếu camera-phiếu nhập bị lệch, gần đây nhất.
+    status: 'flagged' (chưa xử lý) | 'resolved' (resolved_manual + resolved_override) | 'all'.
+    Danh sách bị cắt theo limit; total_count là tổng theo bộ lọc đang dùng, còn
+    flagged_count/resolved_count/superseded_count luôn tính trên toàn bộ bản ghi
+    không khớp — đều đếm trước khi cắt."""
+    status = (status or "all").lower()
+    if status not in _DISCREPANCY_STATUS:
+        return {"error": f"status phải là một trong {list(_DISCREPANCY_STATUS)}, nhận được '{status}'."}
+
+    R = models.Reconciliation
+    counts = dict(
+        db.query(R.status, func.count(R.id))
+        .filter(R.status.in_(_DISCREPANCY_STATUS["all"]))
+        .group_by(R.status)
         .all()
     )
-    return [
-        {
-            "receipt_id": r.receipt_id,
-            "receipt_total": float(r.receipt_total),
-            "camera_total": r.camera_total,
-            "difference": float(r.difference),
-            "status": r.status,
-            "resolved_note": r.resolved_note,
-        }
-        for r in rows
-    ]
+    q = db.query(R).filter(R.status.in_(_DISCREPANCY_STATUS[status]))
+    total = q.count()
+    rows = q.order_by(R.created_at.desc()).limit(limit).all()
+    return {
+        "status_filter": status,
+        "total_count": total,
+        "flagged_count": counts.get("flagged", 0),
+        "resolved_count": counts.get("resolved_manual", 0) + counts.get("resolved_override", 0),
+        "superseded_count": counts.get("superseded", 0),  # đã được đếm lại, có bản đối chiếu mới thay thế
+        "returned": len(rows),
+        "discrepancies": [
+            {
+                "receipt_id": r.receipt_id,
+                "receipt_total": float(r.receipt_total),
+                "camera_total": r.camera_total,
+                "difference": float(r.difference),
+                "status": r.status,
+                "resolved_note": r.resolved_note,
+            }
+            for r in rows
+        ],
+    }
 
 
 # ----------------------------------------------------------------------
@@ -272,7 +305,10 @@ TOOLS = [
     },
     {
         "name": "get_open_alerts",
-        "description": "Danh sách cảnh báo đang mở, có thể lọc theo loại: low_stock, expiring_soon, discrepancy.",
+        "description": (
+            "Danh sách cảnh báo đang mở, có thể lọc theo loại: low_stock, expiring_soon, discrepancy. "
+            "Trả về total_count (tổng số thật), returned (số dòng trong danh sách) và alerts (tối đa 20 dòng)."
+        ),
         "parameters_json_schema": {
             "type": "object",
             "properties": {
@@ -293,11 +329,19 @@ TOOLS = [
     },
     {
         "name": "get_recent_discrepancies",
-        "description": "Các lần đối chiếu camera-phiếu nhập bị lệch số lượng gần đây, chưa khớp.",
+        "description": (
+            "Lịch sử các lần số đếm camera lệch so với phiếu, gồm cả đã xử lý và chưa xử lý. "
+            "Dùng tham số status=flagged khi hỏi về các lần lệch chưa xử lý; kết quả có flagged_count và resolved_count."
+        ),
         "parameters_json_schema": {
             "type": "object",
             "properties": {
                 "limit": {"type": "integer", "description": "Số kết quả tối đa, mặc định 10"},
+                "status": {
+                    "type": "string",
+                    "enum": ["flagged", "resolved", "all"],
+                    "description": "flagged = chưa xử lý; resolved = đã xử lý; all = tất cả (mặc định)",
+                },
             },
         },
     },

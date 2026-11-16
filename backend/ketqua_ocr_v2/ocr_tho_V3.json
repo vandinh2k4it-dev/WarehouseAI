@@ -1,0 +1,660 @@
+{
+ "phieu_01": {
+  "anh": "D:/KhoaLuan/App/WarehouseAI/anhHD/h1.png",
+  "giay": 0.5229973000241444,
+  "raw_text": "PHIEU NHAP HANG #12\nNgay nhap: 28/02/2026\nDai ly: Cng ty TNHH Thuc Ph&m An Khang\nTén sän phäm\nSö luang\nMa I6\nHSD\nSüa tuoi Vinamilk 1L\n120\nV2610A\n18/08/2027\nBánh mi sandwich 250g\n80\nBM2507\n25/04/2027\nTra 0 long Tea+ 455ml\n60\nTOL4789\n01/10/2027\nNuóc rüra chén Sunlight 750ml\n40\nSR7810\n15/09/2027\nKhän giáy Iua Pulppy 180 t\n100\nKP3267\n10/12/2027\nNuóc sui Aquafina 500ml\n150\nAQ7728\n05/11/2027\nCoca Cola 330ml\n100\nCC8845\n18/07/2027\nPepsi 330ml\n90\nPS6619\n12/09/2027\nNgui giao hang:\nNguri nhán háng:",
+  "lines": [
+   {
+    "ten_tho": "Süa tuoi Vinamilk 1L",
+    "so_luong": 120.0,
+    "ma_lo_tho": "V2610A",
+    "ma_lo_sau": "V2610A",
+    "hsd": "2027-08-18"
+   },
+   {
+    "ten_tho": "Bánh mi sandwich 250g",
+    "so_luong": 80.0,
+    "ma_lo_tho": "BM2507",
+    "ma_lo_sau": "BM2507",
+    "hsd": "2027-04-25"
+   },
+   {
+    "ten_tho": "Tra 0 long Tea+ 455ml",
+    "so_luong": 60.0,
+    "ma_lo_tho": "TOL4789",
+    "ma_lo_sau": "TOL4789",
+    "hsd": "2027-10-01"
+   },
+   {
+    "ten_tho": "Nuóc rüra chén Sunlight 750ml",
+    "so_luong": 40.0,
+    "ma_lo_tho": "SR7810",
+    "ma_lo_sau": "SR7810",
+    "hsd": "2027-09-15"
+   },
+   {
+    "ten_tho": "Khän giáy Iua Pulppy 180 t",
+    "so_luong": 100.0,
+    "ma_lo_tho": "KP3267",
+    "ma_lo_sau": "KP3267",
+    "hsd": "2027-12-10"
+   },
+   {
+    "ten_tho": "Nuóc sui Aquafina 500ml",
+    "so_luong": 150.0,
+    "ma_lo_tho": "AQ7728",
+    "ma_lo_sau": "AQ7728",
+    "hsd": "2027-11-05"
+   },
+   {
+    "ten_tho": "Coca Cola 330ml",
+    "so_luong": 100.0,
+    "ma_lo_tho": "CC8845",
+    "ma_lo_sau": "CC8845",
+    "hsd": "2027-07-18"
+   },
+   {
+    "ten_tho": "Pepsi 330ml",
+    "so_luong": 90.0,
+    "ma_lo_tho": "PS6619",
+    "ma_lo_sau": "PS6619",
+    "hsd": "2027-09-12"
+   }
+  ]
+ },
+ "phieu_02": {
+  "anh": "D:/KhoaLuan/App/WarehouseAI/anhHD/h2.jpg",
+  "giay": 0.45911210001213476,
+  "raw_text": "PHIEU NHAP HANG #2\nNgay nhp01/02/2026\nDai lyCng ty Phan phi BBC\nTénsänpham\nSöluang\nMä1o\nHSD\nPepsi330ml\n34\nL453Z\n23/05/2027\nDuana Bién Hoa\n39\nL342C\n28/11/2027\nSua TH 1L\n65\nL226S\n19/04/2027\nNuóc Aquafina\n126\nL596B\n13/05/2027\nNgui giao hang:\nNgui nhan hang:",
+  "lines": [
+   {
+    "ten_tho": "Duana Bién Hoa",
+    "so_luong": 39.0,
+    "ma_lo_tho": "L342C",
+    "ma_lo_sau": "L342C",
+    "hsd": "2027-11-28"
+   },
+   {
+    "ten_tho": "Sua TH 1L",
+    "so_luong": 65.0,
+    "ma_lo_tho": "L226S",
+    "ma_lo_sau": "L226S",
+    "hsd": "2027-04-19"
+   },
+   {
+    "ten_tho": "Nuóc Aquafina",
+    "so_luong": 126.0,
+    "ma_lo_tho": "L596B",
+    "ma_lo_sau": "L596B",
+    "hsd": "2027-05-13"
+   }
+  ]
+ },
+ "phieu_03": {
+  "anh": "D:/KhoaLuan/App/WarehouseAI/anhHD/h3.jpg",
+  "giay": 0.5633272999548353,
+  "raw_text": "PHIEU NHAP HANG #3\nNgaynhap03/09/2026\nDai lyCng ty Phan phi CBC\nTen sänphäm\nSö luang\nMa1o\nHSD\nNuóc Aquafina\n38\nL613P\n17/04/2027\nMi Omachi\n38\nL1371\n04/01/2027\nDung Bién Hoa\n132\nL404Q\n03/08/2027\nNuóc mäm Nam Ngu\n138\nL769G\n16/09/2027\nNgui giao hang:\nNguri nhan hang:",
+  "lines": [
+   {
+    "ten_tho": "Nuóc Aquafina",
+    "so_luong": 38.0,
+    "ma_lo_tho": "L613P",
+    "ma_lo_sau": "L613P",
+    "hsd": "2027-04-17"
+   },
+   {
+    "ten_tho": "Mi Omachi",
+    "so_luong": 38.0,
+    "ma_lo_tho": "L1371",
+    "ma_lo_sau": "L137I",
+    "hsd": "2027-01-04"
+   },
+   {
+    "ten_tho": "Dung Bién Hoa",
+    "so_luong": 132.0,
+    "ma_lo_tho": "L404Q",
+    "ma_lo_sau": "L404Q",
+    "hsd": "2027-08-03"
+   },
+   {
+    "ten_tho": "Nuóc mäm Nam Ngu",
+    "so_luong": 138.0,
+    "ma_lo_tho": "L769G",
+    "ma_lo_sau": "L769G",
+    "hsd": "2027-09-16"
+   }
+  ]
+ },
+ "phieu_04": {
+  "anh": "D:/KhoaLuan/App/WarehouseAI/anhHD/h4.jpg",
+  "giay": 0.8707867999910377,
+  "raw_text": "PHIÉU NHAP HANG #1\nNgaynhäp:29/12/2026\nDai lyCng ty TNHH An Binh\nTen sän phäm\nsöludng\nMa1o\nHSD\nKeo Mentos\n289\nL027G\n01/09/2028\nBot giat Omo\n110\nL346M\n24/06/2028\nBänh Oreo\n395\nL639J\n04/06/2026\nBänh Solite\n212\nL004H\n15/01/2028\nCaphe G7\n109\nL533D\n19/08/2027\nNguoi giao hang:\nNguri nhan hang:",
+  "lines": [
+   {
+    "ten_tho": "Keo Mentos",
+    "so_luong": 289.0,
+    "ma_lo_tho": "L027G",
+    "ma_lo_sau": "L027G",
+    "hsd": "2028-09-01"
+   },
+   {
+    "ten_tho": "Bot giat Omo",
+    "so_luong": 110.0,
+    "ma_lo_tho": "L346M",
+    "ma_lo_sau": "L346M",
+    "hsd": "2028-06-24"
+   },
+   {
+    "ten_tho": "Bänh Oreo",
+    "so_luong": 395.0,
+    "ma_lo_tho": "L639J",
+    "ma_lo_sau": "L639J",
+    "hsd": "2026-06-04"
+   },
+   {
+    "ten_tho": "Bänh Solite",
+    "so_luong": 212.0,
+    "ma_lo_tho": "L004H",
+    "ma_lo_sau": "L004H",
+    "hsd": "2028-01-15"
+   },
+   {
+    "ten_tho": "Caphe G7",
+    "so_luong": 109.0,
+    "ma_lo_tho": "L533D",
+    "ma_lo_sau": "L533D",
+    "hsd": "2027-08-19"
+   }
+  ]
+ },
+ "phieu_05": {
+  "anh": "D:/KhoaLuan/App/WarehouseAI/anhHD/h5.jpg",
+  "giay": 0.5251548999804072,
+  "raw_text": "PHIEU NHAP HANG #2\nNgaynhäp:10/01/2026\nDai ly Cöng ty TNHH Thuong mai Minh Phät\nTen sän phäm\nsöludng\nMa1o\nHSD\nKemdänh rang P/S\n273\nL115T\n17/08/2028\nDäu göi Sunsilk\n400\nL100V\n03/10/2027\nBänh AFC\n204\nL441Z\n16/07/2026\nNuóc mäm Nam Ngu\n320\nL068N\n28/03/2026\nNgui giao hang:\nNguri nhán hang:",
+  "lines": [
+   {
+    "ten_tho": "Kemdänh rang P/S",
+    "so_luong": 273.0,
+    "ma_lo_tho": "L115T",
+    "ma_lo_sau": "L115T",
+    "hsd": "2028-08-17"
+   },
+   {
+    "ten_tho": "Däu göi Sunsilk",
+    "so_luong": 400.0,
+    "ma_lo_tho": "L100V",
+    "ma_lo_sau": "L100V",
+    "hsd": "2027-10-03"
+   },
+   {
+    "ten_tho": "Bänh AFC",
+    "so_luong": 204.0,
+    "ma_lo_tho": "L441Z",
+    "ma_lo_sau": "L441Z",
+    "hsd": "2026-07-16"
+   },
+   {
+    "ten_tho": "Nuóc mäm Nam Ngu",
+    "so_luong": 320.0,
+    "ma_lo_tho": "L068N",
+    "ma_lo_sau": "L068N",
+    "hsd": "2026-03-28"
+   }
+  ]
+ },
+ "phieu_06": {
+  "anh": "D:/KhoaLuan/App/WarehouseAI/anhHD/h6.jpg",
+  "giay": 0.4339810000383295,
+  "raw_text": "PHIEU NHAP HANG #3\nNqaynhäp:31/10/2026\nDai ly Dai ly Hoang Long\nTen sän phäm\nsöludng\nMa1o\nHSD\nTra  Long Tea+\n108\nL106R\n17/01/2028\nNumber1330ml\n267\nL246E\n03/05/2028\nSting dau330ml\n131\nL291M\n12/10/2026\nSüa TH True Milk\n174\nL160K\n01/06/2027\nMi Häo Häo\n253\nL649E\n09/02/2026\nNguri giao hang:\nNguri nhan háng:",
+  "lines": [
+   {
+    "ten_tho": "Tra  Long Tea+",
+    "so_luong": 108.0,
+    "ma_lo_tho": "L106R",
+    "ma_lo_sau": "L106R",
+    "hsd": "2028-01-17"
+   },
+   {
+    "ten_tho": "Sting dau330ml",
+    "so_luong": 131.0,
+    "ma_lo_tho": "L291M",
+    "ma_lo_sau": "L291M",
+    "hsd": "2026-10-12"
+   },
+   {
+    "ten_tho": "Süa TH True Milk",
+    "so_luong": 174.0,
+    "ma_lo_tho": "L160K",
+    "ma_lo_sau": "L160K",
+    "hsd": "2027-06-01"
+   },
+   {
+    "ten_tho": "Mi Häo Häo",
+    "so_luong": 253.0,
+    "ma_lo_tho": "L649E",
+    "ma_lo_sau": "L649E",
+    "hsd": "2026-02-09"
+   }
+  ]
+ },
+ "phieu_07": {
+  "anh": "D:/KhoaLuan/App/WarehouseAI/anhHD/h7.jpg",
+  "giay": 0.4330090000294149,
+  "raw_text": "PHIEU NHAP HANG #7\nNgaynhäp:15/10/2026\nDai ly Cng ty Phan phi ABC\nTen san phäm\nsöludng\nMa1o\nHSD\nBöt giat Ariel\n271\nL1671\n13/10/2027\nTra O Long Tea+\n212\nL222X\n15/10/2028\nSnack Oishi\n150\nL606Z\n26/12/2027\nBänh Solite\n208\nL157Z\n15/07/2028\nNgui giao hang:\nNguri nhán hang:",
+  "lines": [
+   {
+    "ten_tho": "Böt giat Ariel",
+    "so_luong": 271.0,
+    "ma_lo_tho": "L1671",
+    "ma_lo_sau": "L167I",
+    "hsd": "2027-10-13"
+   },
+   {
+    "ten_tho": "Tra O Long Tea+",
+    "so_luong": 212.0,
+    "ma_lo_tho": "L222X",
+    "ma_lo_sau": "L222X",
+    "hsd": "2028-10-15"
+   },
+   {
+    "ten_tho": "Snack Oishi",
+    "so_luong": 150.0,
+    "ma_lo_tho": "L606Z",
+    "ma_lo_sau": "L606Z",
+    "hsd": "2027-12-26"
+   },
+   {
+    "ten_tho": "Bänh Solite",
+    "so_luong": 208.0,
+    "ma_lo_tho": "L157Z",
+    "ma_lo_sau": "L157Z",
+    "hsd": "2028-07-15"
+   }
+  ]
+ },
+ "phieu_08": {
+  "anh": "D:/KhoaLuan/App/WarehouseAI/anhHD/h8.jpg",
+  "giay": 0.3911890999879688,
+  "raw_text": "PHIÉU NHAP HANG #8\nNgaynhäp:22/07/2026\nDai lyNha phän phoi Thanh Dat\nTen sän phäm\nsöludng\nMa1o\nHSD\nMi Omachi\n7\nL066P\n09/10/2026\nCaphe G7\n260\nL288Y\n14/10/2028\nCoca Cola 390ml\n305\nL343Q\n29/04/2027\nSuaVinamilk180ml\n66\nL078R\n02/05/2026\nDäu gi Sunsilk\n399\nL662X\n15/05/2027\nNgui giao hang:\nNguri nhan háng:",
+  "lines": [
+   {
+    "ten_tho": "Mi Omachi",
+    "so_luong": 7.0,
+    "ma_lo_tho": "L066P",
+    "ma_lo_sau": "L066P",
+    "hsd": "2026-10-09"
+   },
+   {
+    "ten_tho": "Caphe G7",
+    "so_luong": 260.0,
+    "ma_lo_tho": "L288Y",
+    "ma_lo_sau": "L288Y",
+    "hsd": "2028-10-14"
+   },
+   {
+    "ten_tho": "Coca Cola 390ml",
+    "so_luong": 305.0,
+    "ma_lo_tho": "L343Q",
+    "ma_lo_sau": "L343Q",
+    "hsd": "2027-04-29"
+   },
+   {
+    "ten_tho": "SuaVinamilk180ml",
+    "so_luong": 66.0,
+    "ma_lo_tho": "L078R",
+    "ma_lo_sau": "L078R",
+    "hsd": "2026-05-02"
+   },
+   {
+    "ten_tho": "Däu gi Sunsilk",
+    "so_luong": 399.0,
+    "ma_lo_tho": "L662X",
+    "ma_lo_sau": "L662X",
+    "hsd": "2027-05-15"
+   }
+  ]
+ },
+ "phieu_09": {
+  "anh": "D:/KhoaLuan/App/WarehouseAI/anhHD/h9.jpg",
+  "giay": 0.309726600011345,
+  "raw_text": "PHIÉU NHAP HANG #9\nNgaynhäp:12/02/2026\nDai ly Cöng ty TNHH Thuong mai Minh Phät\nTen san phäm\nsöludng\nMa1o\nHSD\nBänh Oreo\n134\nL805D\n07/08/2028\nBänh Solite\n343\nL450W\n31/03/2026\nMi Kokomi\n93\nL016K\n19/08/2027\nDäu göi Sunsilk\n202\nL015X\n05/07/2026\nNgui giao hang:\nNguri nhán hang:",
+  "lines": [
+   {
+    "ten_tho": "Bänh Oreo",
+    "so_luong": 134.0,
+    "ma_lo_tho": "L805D",
+    "ma_lo_sau": "L805D",
+    "hsd": "2028-08-07"
+   },
+   {
+    "ten_tho": "Bänh Solite",
+    "so_luong": 343.0,
+    "ma_lo_tho": "L450W",
+    "ma_lo_sau": "L450W",
+    "hsd": "2026-03-31"
+   },
+   {
+    "ten_tho": "Mi Kokomi",
+    "so_luong": 93.0,
+    "ma_lo_tho": "L016K",
+    "ma_lo_sau": "L016K",
+    "hsd": "2027-08-19"
+   },
+   {
+    "ten_tho": "Däu göi Sunsilk",
+    "so_luong": 202.0,
+    "ma_lo_tho": "L015X",
+    "ma_lo_sau": "L015X",
+    "hsd": "2026-07-05"
+   }
+  ]
+ },
+ "phieu_10": {
+  "anh": "D:/KhoaLuan/App/WarehouseAI/anhHD/h10.jpg",
+  "giay": 0.4266405000234954,
+  "raw_text": "PHIÉU NHAP HANG #4\nNgaynhäp:18/02/2026\nDai lyNha phan phoi Phü Quy\nTen sän phäm\nsöludng\nMa1o\nHSD\nCoca Cola 390ml\n203\nL693Q\n07/08/2026\nBänh träng Sai Gon\n174\nL992E\n19/12/2028\nBänh AFC\n353\nL919F\n26/12/2028\nKeo Alpenliebe\n281\nL722L\n17/04/2027\n7Up 330ml\n383\nL8331\n24/11/2028\nNgui giao hang:\nNguri nhan hang:",
+  "lines": [
+   {
+    "ten_tho": "Coca Cola 390ml",
+    "so_luong": 203.0,
+    "ma_lo_tho": "L693Q",
+    "ma_lo_sau": "L693Q",
+    "hsd": "2026-08-07"
+   },
+   {
+    "ten_tho": "Bänh träng Sai Gon",
+    "so_luong": 174.0,
+    "ma_lo_tho": "L992E",
+    "ma_lo_sau": "L992E",
+    "hsd": "2028-12-19"
+   },
+   {
+    "ten_tho": "Bänh AFC",
+    "so_luong": 353.0,
+    "ma_lo_tho": "L919F",
+    "ma_lo_sau": "L919F",
+    "hsd": "2028-12-26"
+   },
+   {
+    "ten_tho": "Keo Alpenliebe",
+    "so_luong": 281.0,
+    "ma_lo_tho": "L722L",
+    "ma_lo_sau": "L722L",
+    "hsd": "2027-04-17"
+   },
+   {
+    "ten_tho": "7Up 330ml",
+    "so_luong": 383.0,
+    "ma_lo_tho": "L8331",
+    "ma_lo_sau": "L833I",
+    "hsd": "2028-11-24"
+   }
+  ]
+ },
+ "phieu_11": {
+  "anh": "D:/KhoaLuan/App/WarehouseAI/anhHD/h11.jpg",
+  "giay": 0.6241455000126734,
+  "raw_text": "PHIEU NHAP HANG #5\nNqay nhap31/08/2026\nDai ly:Cng ty TNHH Van Löc\nTen sän pham\nSöluang\nMa1o\nHSD\nsua dac Ong Tho\n180\nL008Z\n09/09/2027\nSüa TH True Milk\n169\nL1631\n12/10/2028\nNuóc mäm Nam Ngu\n117\nL652U\n29/06/2027\nDäu än Simply\n237\nL277U\n16/10/2028\nSting dau 330ml\n210\nL4781\n13/01/2028\nMi Hao Hao\n387\nL144W\n25/08/2027\nKeo Alpenliebe\n137\nL896X\n25/03/2027\nNgui giao háng\nNguri nhán háng:",
+  "lines": [
+   {
+    "ten_tho": "sua dac Ong Tho",
+    "so_luong": 180.0,
+    "ma_lo_tho": "L008Z",
+    "ma_lo_sau": "L008Z",
+    "hsd": "2027-09-09"
+   },
+   {
+    "ten_tho": "Süa TH True Milk",
+    "so_luong": 169.0,
+    "ma_lo_tho": "L1631",
+    "ma_lo_sau": "L163I",
+    "hsd": "2028-10-12"
+   },
+   {
+    "ten_tho": "Nuóc mäm Nam Ngu",
+    "so_luong": 117.0,
+    "ma_lo_tho": "L652U",
+    "ma_lo_sau": "L652U",
+    "hsd": "2027-06-29"
+   },
+   {
+    "ten_tho": "Däu än Simply",
+    "so_luong": 237.0,
+    "ma_lo_tho": "L277U",
+    "ma_lo_sau": "L277U",
+    "hsd": "2028-10-16"
+   },
+   {
+    "ten_tho": "Sting dau 330ml",
+    "so_luong": 210.0,
+    "ma_lo_tho": "L4781",
+    "ma_lo_sau": "L478I",
+    "hsd": "2028-01-13"
+   },
+   {
+    "ten_tho": "Mi Hao Hao",
+    "so_luong": 387.0,
+    "ma_lo_tho": "L144W",
+    "ma_lo_sau": "L144W",
+    "hsd": "2027-08-25"
+   },
+   {
+    "ten_tho": "Keo Alpenliebe",
+    "so_luong": 137.0,
+    "ma_lo_tho": "L896X",
+    "ma_lo_sau": "L896X",
+    "hsd": "2027-03-25"
+   }
+  ]
+ },
+ "phieu_12": {
+  "anh": "D:/KhoaLuan/App/WarehouseAI/anhHD/h12.jpg",
+  "giay": 0.45327380002709106,
+  "raw_text": "PHIEU NHAP HANG #12\nNqaynhäp:28/11/2026\nDai ly Cong ty TNHH Thuong mai Minh Phat\nTen sän phäm\nsöludng\nMa1o\nHSD\nsua dac Ong Tho\n319\nL097J\n11/09/2027\nNuc tuong Chinsu\n180\nL055L\n14/08/2027\nBänh Solite\n96\nL616K\n14/10/2027\nNgui giao háng:\nNguri nhán háng:",
+  "lines": [
+   {
+    "ten_tho": "sua dac Ong Tho",
+    "so_luong": 319.0,
+    "ma_lo_tho": "L097J",
+    "ma_lo_sau": "L097J",
+    "hsd": "2027-09-11"
+   },
+   {
+    "ten_tho": "Nuc tuong Chinsu",
+    "so_luong": 180.0,
+    "ma_lo_tho": "L055L",
+    "ma_lo_sau": "L055L",
+    "hsd": "2027-08-14"
+   },
+   {
+    "ten_tho": "Bänh Solite",
+    "so_luong": 96.0,
+    "ma_lo_tho": "L616K",
+    "ma_lo_sau": "L616K",
+    "hsd": "2027-10-14"
+   }
+  ]
+ },
+ "phieu_13": {
+  "anh": "D:/KhoaLuan/App/WarehouseAI/anhHD/h13.png",
+  "giay": 1.1247510999673977,
+  "raw_text": "PHIEU NHAP HANG #1\nNgay nhap: 05/02/2026\nDai ly: Cng ty TNHH Duoc Phäm Minh Täm\nTén sän phäm\nSö lugng\nMa I6\nHSD\nSüa tuoi Vinamilk 1L\n80\nV2602A\n18/06/2027\nBänh mi sandwich 250g\n60\nBM2502\n25/05/2027\nTra  long Tea+ 455ml\n45\nTOL4552\n12/08/2027\nNu6c rüa chén Sunlight 750ml\n30\nSR7502\n20/10/2027\nKhán giay lua Pulppy 180 t\n100\nKP1802\n15/11/2027\nNgu'i giao háng:\nNguri nhán háng:",
+  "lines": [
+   {
+    "ten_tho": "Süa tuoi Vinamilk 1L",
+    "so_luong": 80.0,
+    "ma_lo_tho": "V2602A",
+    "ma_lo_sau": "V2602A",
+    "hsd": "2027-06-18"
+   },
+   {
+    "ten_tho": "Bänh mi sandwich 250g",
+    "so_luong": 60.0,
+    "ma_lo_tho": "BM2502",
+    "ma_lo_sau": "BM2502",
+    "hsd": "2027-05-25"
+   },
+   {
+    "ten_tho": "Tra  long Tea+ 455ml",
+    "so_luong": 45.0,
+    "ma_lo_tho": "TOL4552",
+    "ma_lo_sau": "TOL4552",
+    "hsd": "2027-08-12"
+   },
+   {
+    "ten_tho": "Nu6c rüa chén Sunlight 750ml",
+    "so_luong": 30.0,
+    "ma_lo_tho": "SR7502",
+    "ma_lo_sau": "SR7502",
+    "hsd": "2027-10-20"
+   },
+   {
+    "ten_tho": "Khán giay lua Pulppy 180 t",
+    "so_luong": 100.0,
+    "ma_lo_tho": "KP1802",
+    "ma_lo_sau": "KP1802",
+    "hsd": "2027-11-15"
+   }
+  ]
+ },
+ "phieu_14": {
+  "anh": "D:/KhoaLuan/App/WarehouseAI/anhHD/h14.png",
+  "giay": 1.045567299996037,
+  "raw_text": "PHIEU NHAP HANG #3\nNgäy nh@p: 15/03/2026\nDai ly: Cng ty TNHH Thuong Mai An Phát\nTén sän phäm\nSö luang\nMa I6\nHSD\nBánh Oreo 133g\n50\nB2308A\n15/08/2027\nSüa tuoi Vinamilk 1L\n80\nV2603B\n20/06/2027\nMi tm Häo Häo 75g\n120\nHH2601\n12/06/2027\nNuóc ngot Coca Cola 330ml\n70\nCC2602\n10/09/2027\nB0t giat OMO 4kg\n40\nOM2603\n18/08/2027\nDäu än Neptune 1L\n30\nNT2601\n25/07/2027\nNuóc mäm Nam Ngu 500ml\n60\nNN2602\n15/10/2027\nGiay vé sinh Pulppy 10 cuön\n45\nPP2604\n05/09/2027\nSüa chua Vinamilk 100g (lc 4)\n90\nVY2605\n28/06/2027\nBänh quy Cosy 288g\n55\nCS2603\n22/08/2027\nNgui giao háng:\nNgui nhan háng:",
+  "lines": [
+   {
+    "ten_tho": "Bánh Oreo 133g",
+    "so_luong": 50.0,
+    "ma_lo_tho": "B2308A",
+    "ma_lo_sau": "B2308A",
+    "hsd": "2027-08-15"
+   },
+   {
+    "ten_tho": "Süa tuoi Vinamilk 1L",
+    "so_luong": 80.0,
+    "ma_lo_tho": "V2603B",
+    "ma_lo_sau": "V2603B",
+    "hsd": "2027-06-20"
+   },
+   {
+    "ten_tho": "Mi tm Häo Häo 75g",
+    "so_luong": 120.0,
+    "ma_lo_tho": "HH2601",
+    "ma_lo_sau": "HH2601",
+    "hsd": "2027-06-12"
+   },
+   {
+    "ten_tho": "Nuóc ngot Coca Cola 330ml",
+    "so_luong": 70.0,
+    "ma_lo_tho": "CC2602",
+    "ma_lo_sau": "CC2602",
+    "hsd": "2027-09-10"
+   },
+   {
+    "ten_tho": "B0t giat OMO 4kg",
+    "so_luong": 40.0,
+    "ma_lo_tho": "OM2603",
+    "ma_lo_sau": "OM2603",
+    "hsd": "2027-08-18"
+   },
+   {
+    "ten_tho": "Däu än Neptune 1L",
+    "so_luong": 30.0,
+    "ma_lo_tho": "NT2601",
+    "ma_lo_sau": "NT2601",
+    "hsd": "2027-07-25"
+   },
+   {
+    "ten_tho": "Nuóc mäm Nam Ngu 500ml",
+    "so_luong": 60.0,
+    "ma_lo_tho": "NN2602",
+    "ma_lo_sau": "NN2602",
+    "hsd": "2027-10-15"
+   },
+   {
+    "ten_tho": "Giay vé sinh Pulppy 10 cuön",
+    "so_luong": 45.0,
+    "ma_lo_tho": "PP2604",
+    "ma_lo_sau": "PP2604",
+    "hsd": "2027-09-05"
+   },
+   {
+    "ten_tho": "Süa chua Vinamilk 100g (lc 4)",
+    "so_luong": 90.0,
+    "ma_lo_tho": "VY2605",
+    "ma_lo_sau": "VY2605",
+    "hsd": "2027-06-28"
+   },
+   {
+    "ten_tho": "Bänh quy Cosy 288g",
+    "so_luong": 55.0,
+    "ma_lo_tho": "CS2603",
+    "ma_lo_sau": "CS2603",
+    "hsd": "2027-08-22"
+   }
+  ]
+ },
+ "phieu_15": {
+  "anh": "D:/KhoaLuan/App/WarehouseAI/anhHD/h15.png",
+  "giay": 0.8340937000466511,
+  "raw_text": "PHIEU NHAP HANG #11\nNgay nhap: 26/02/2026\nDai ly: Cng ty TNHH Thuc Ph&m An Khang\nTén sän phäm\nSó lugng\nMa I6\nHSD\nSüa tuoi Vinamilk 1L\n120\nV2602B\n18/06/2027\nBänh mi sandwich 250g\n80\nBM2503\n25/05/2027\nTra 0 long Tea+ 455ml\n60\nTOL4601\n12/08/2027\nNu6c rua chén Sunlight 750ml\n40\nSR7503\n20/10/2027\nKhán giáy lua Pulppy 180 t\n100\nKP1803\n15/11/2027\nNuóc sui Aquafina 500ml\n150\nAQ5002\n14/05/2027\nCoca Cola 330ml\n100\nCC3304\n20/06/2027\nPepsi 330ml\n90\nPS3304\n18/06/2027\nNgui giao hang:\nNgui nhan háng:",
+  "lines": [
+   {
+    "ten_tho": "Süa tuoi Vinamilk 1L",
+    "so_luong": 120.0,
+    "ma_lo_tho": "V2602B",
+    "ma_lo_sau": "V2602B",
+    "hsd": "2027-06-18"
+   },
+   {
+    "ten_tho": "Bänh mi sandwich 250g",
+    "so_luong": 80.0,
+    "ma_lo_tho": "BM2503",
+    "ma_lo_sau": "BM2503",
+    "hsd": "2027-05-25"
+   },
+   {
+    "ten_tho": "Tra 0 long Tea+ 455ml",
+    "so_luong": 60.0,
+    "ma_lo_tho": "TOL4601",
+    "ma_lo_sau": "TOL4601",
+    "hsd": "2027-08-12"
+   },
+   {
+    "ten_tho": "Nu6c rua chén Sunlight 750ml",
+    "so_luong": 40.0,
+    "ma_lo_tho": "SR7503",
+    "ma_lo_sau": "SR7503",
+    "hsd": "2027-10-20"
+   },
+   {
+    "ten_tho": "Khán giáy lua Pulppy 180 t",
+    "so_luong": 100.0,
+    "ma_lo_tho": "KP1803",
+    "ma_lo_sau": "KP1803",
+    "hsd": "2027-11-15"
+   },
+   {
+    "ten_tho": "Nuóc sui Aquafina 500ml",
+    "so_luong": 150.0,
+    "ma_lo_tho": "AQ5002",
+    "ma_lo_sau": "AQ5002",
+    "hsd": "2027-05-14"
+   },
+   {
+    "ten_tho": "Coca Cola 330ml",
+    "so_luong": 100.0,
+    "ma_lo_tho": "CC3304",
+    "ma_lo_sau": "CC3304",
+    "hsd": "2027-06-20"
+   },
+   {
+    "ten_tho": "Pepsi 330ml",
+    "so_luong": 90.0,
+    "ma_lo_tho": "PS3304",
+    "ma_lo_sau": "PS3304",
+    "hsd": "2027-06-18"
+   }
+  ]
+ }
+}

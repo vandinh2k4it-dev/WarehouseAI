@@ -33,6 +33,7 @@ from sqlalchemy.orm import Session
 
 from app.chatbot.tools import TOOLS, TOOL_FUNCTIONS
 from app.chatbot.mock_service import mock_ask
+from app.chatbot.retry_429 import call_with_retry
 
 MODEL_NAME = "gemini-3.5-flash-lite"
 MAX_TOOL_ROUNDS = 5  # chặn vòng lặp vô hạn nếu model cứ liên tục gọi tool
@@ -47,6 +48,8 @@ QUY TẮC QUAN TRỌNG:
   bịa số liệu.
 - Nếu tool trả về rỗng/không tìm thấy, nói rõ là không tìm thấy, không suy
   đoán.
+- Khi báo số lượng, dùng total_count; không đếm độ dài danh sách trả về.
+- Khi người dùng hỏi về lệch chưa xử lý, dùng flagged_count hoặc gọi với status=flagged.
 - Trả lời ngắn gọn, đúng trọng tâm, bằng tiếng Việt, giọng điệu như nhân
   viên văn phòng nói chuyện với đồng nghiệp — không dùng tool nào để SỬA dữ
   liệu (không có tool nào làm việc đó, tất cả chỉ đọc).
@@ -144,7 +147,11 @@ def _ask_gemini_real(db: Session, user_message: str, history: list[dict] | None 
     config = types.GenerateContentConfig(system_instruction=SYSTEM_PROMPT, tools=[_TOOL])
 
     for _ in range(MAX_TOOL_ROUNDS):
-        response = client.models.generate_content(model=MODEL_NAME, contents=contents, config=config)
+        # Lỗi 429 (rate limit) -> thử lại tối đa 3 lần có giãn cách; vẫn lỗi
+        # thì ném tiếp để ask_chatbot() chuyển sang mock như cũ.
+        response = call_with_retry(
+            lambda: client.models.generate_content(model=MODEL_NAME, contents=contents, config=config)
+        )
 
         # Dùng NGUYÊN content thật của response (model_dump), KHÔNG tự dựng
         # lại parts từ đầu — Gemini 3 (bản 3.6-flash đang dùng) kèm theo

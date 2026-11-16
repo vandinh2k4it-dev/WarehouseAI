@@ -191,6 +191,10 @@ class CameraSegmentStopResult(BaseModel):
     inference_seconds: Optional[float] = None  # riêng mô hình YOLOv8+ByteTrack đếm
     processing_seconds: Optional[float] = None  # toàn bộ xử lý trên server (đếm + chuyển đổi video + đối chiếu)
     total_frames: Optional[int] = None  # số khung hình mô hình đã xử lý
+    # Cấu hình đếm THỰC TẾ server đã áp dụng — chỉ có khi đếm qua /count-video
+    count_config: Optional[str] = None
+    conf_used: Optional[float] = None
+    counts_by_config: Optional[dict] = None
     date_check: Optional["ReceiptDateCheck"] = None  # so ngày nhập trên phiếu với hôm nay, chỉ có ở phiên nhập
 
 

@@ -24,7 +24,7 @@ export default function TopNav() {
       .catch(() => setConnStatus("bad"));
     loadAlertCount();
 
-    // Cập nhật lại số đếm ngay khi có nơi khác vừa xử lý xong 1 cảnh báo
+    // Cập nhật lại số đếm ngay khi có nơi khác vừa xác nhận 1 cảnh báo
     // (xem ghi chú trong api.js — acknowledgeAlert phát sự kiện này).
     window.addEventListener("alerts-changed", loadAlertCount);
     return () => window.removeEventListener("alerts-changed", loadAlertCount);

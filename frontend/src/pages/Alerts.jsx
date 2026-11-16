@@ -29,7 +29,7 @@ const SEVERITIES = [
   { key: "low", label: "Thấp", icon: "🟡", group: "Mức thấp" },
 ];
 const SEV_RANK = { high: 0, medium: 1, low: 2 };
-const PAGE_SIZE = 40; // danh sách "Đã xử lý" có thể rất dài -> chỉ vẽ dần từng đợt cho nhẹ
+const PAGE_SIZE = 40; // danh sách "Đã xác nhận" / "Đã xử lý" có thể rất dài -> chỉ vẽ dần từng đợt cho nhẹ
 
 // Cảnh báo chỉ có 1 chuỗi message — tách tên sản phẩm (nằm trong dấu nháy đơn) và hướng (nhập/xuất) ra để phân loại/tìm kiếm.
 const productOf = (a) => (a.message.match(/'([^']+)'/) || [])[1] || null;
@@ -42,10 +42,11 @@ const byTimeDesc = (a, b) => new Date(b.created_at) - new Date(a.created_at);
 export default function Alerts() {
   const [openAlerts, setOpenAlerts] = useState(null);
   const [doneAlerts, setDoneAlerts] = useState(null);
+  const [resolvedAlerts, setResolvedAlerts] = useState(null); // cảnh báo lệch đã đóng tự động khi đếm lại / ghi đè
   const [errorMsg, setErrorMsg] = useState("");
   const [ackBusy, setAckBusy] = useState(null);
   const [bulkBusy, setBulkBusy] = useState(false);
-  const [statusTab, setStatusTab] = useState("open"); // open | acknowledged
+  const [statusTab, setStatusTab] = useState("open"); // open | acknowledged | resolved
   const [typeFilter, setTypeFilter] = useState("all");
   const [sevFilter, setSevFilter] = useState("all");
   const [search, setSearch] = useState("");
@@ -61,26 +62,28 @@ export default function Alerts() {
 
   function load() {
     setErrorMsg("");
-    // Tải cả 2 danh sách một lượt để hiện được số lượng "Đang mở" lẫn "Đã xử lý" ngay trên nút chuyển.
-    Promise.all([api.listAlerts("open"), api.listAlerts("acknowledged")])
-      .then(([o, d]) => {
+    // Tải cả 3 danh sách một lượt để hiện được số lượng "Đang mở", "Đã xác nhận" và "Đã xử lý" ngay trên nút chuyển.
+    Promise.all([api.listAlerts("open"), api.listAlerts("acknowledged"), api.listAlerts("resolved")])
+      .then(([o, d, r]) => {
         setOpenAlerts(o);
         setDoneAlerts(d);
+        setResolvedAlerts(r);
       })
       .catch((err) => setErrorMsg(err.message || String(err)));
   }
 
   // Liên kết sâu /alerts?alert=ID (từ Tổng quan, thông báo đẩy...): chuyển đúng tab, mở sẵn chi tiết, cuộn tới cảnh báo đó.
   useEffect(() => {
-    if (deepLinkDone.current || !openAlerts || !doneAlerts) return;
+    if (deepLinkDone.current || !openAlerts || !doneAlerts || !resolvedAlerts) return;
     const id = Number(searchParams.get("alert"));
     if (!id) return;
     deepLinkDone.current = true;
     const inOpen = openAlerts.some((a) => a.id === id);
-    if (!inOpen && !doneAlerts.some((a) => a.id === id)) {
+    const inDone = doneAlerts.some((a) => a.id === id);
+    if (!inOpen && !inDone && !resolvedAlerts.some((a) => a.id === id)) {
       showToast("Không tìm thấy cảnh báo này (có thể đã bị xoá).", "error");
     } else {
-      setStatusTab(inOpen ? "open" : "acknowledged");
+      setStatusTab(inOpen ? "open" : inDone ? "acknowledged" : "resolved");
       setTypeFilter("all");
       setSevFilter("all");
       setSearch("");
@@ -92,7 +95,7 @@ export default function Alerts() {
       setTimeout(goTo, 1300);
     }
     setSearchParams({}, { replace: true });
-  }, [openAlerts, doneAlerts, searchParams, setSearchParams, showToast]);
+  }, [openAlerts, doneAlerts, resolvedAlerts, searchParams, setSearchParams, showToast]);
 
   const toggleExpanded = (id) => setExpandedId((cur) => (cur === id ? null : id));
 
@@ -128,7 +131,8 @@ export default function Alerts() {
   }
 
   const isOpenTab = statusTab === "open";
-  const base = (isOpenTab ? openAlerts : doneAlerts) ?? [];
+  const isResolvedTab = statusTab === "resolved";
+  const base = (isOpenTab ? openAlerts : isResolvedTab ? resolvedAlerts : doneAlerts) ?? [];
 
   // 1 cảnh báo có "qua" các bộ lọc không; `skip` để đếm số lượng cho CHÍNH nhóm lọc đó (vd số trên mỗi
   // thẻ loại phải tính theo mức độ + từ khoá đang chọn, nhưng không theo loại).
@@ -140,14 +144,14 @@ export default function Alerts() {
   };
   const filtered = base
     .filter((a) => passes(a))
-    // Tab "Đang mở": mức độ cao lên trước rồi mới tới mới nhất (hàng đợi cần xử lý). Tab "Đã xử lý": mới nhất trước.
+    // Tab "Đang mở": mức độ cao lên trước rồi mới tới mới nhất (hàng đợi cần xử lý). Tab "Đã xác nhận" / "Đã xử lý": mới nhất trước.
     .sort((a, b) => (isOpenTab ? (SEV_RANK[a.severity] ?? 9) - (SEV_RANK[b.severity] ?? 9) || byTimeDesc(a, b) : byTimeDesc(a, b)));
   const typeCount = (k) => base.filter((a) => passes(a, { type: true }) && a.alert_type === k).length;
   const sevCount = (k) => base.filter((a) => passes(a, { sev: true }) && a.severity === k).length;
   const highInType = (k) => base.filter((a) => passes(a, { type: true, sev: true }) && a.alert_type === k && a.severity === "high").length;
   const totalForTypes = base.filter((a) => passes(a, { type: true })).length;
   const totalForSev = base.filter((a) => passes(a, { sev: true })).length;
-  const hasExpiring = [...(openAlerts ?? []), ...(doneAlerts ?? [])].some((a) => a.alert_type === "expiring_soon");
+  const hasExpiring = [...(openAlerts ?? []), ...(doneAlerts ?? []), ...(resolvedAlerts ?? [])].some((a) => a.alert_type === "expiring_soon");
   const shownTypes = ALERT_TYPES.filter((t) => t.key !== "expiring_soon" || hasExpiring);
   const anyFilter = typeFilter !== "all" || sevFilter !== "all" || search.trim() !== "";
 
@@ -161,7 +165,7 @@ export default function Alerts() {
     .sort((x, y) => y[1] - x[1] || x[0].localeCompare(y[0], "vi"))
     .map(([name, n]) => ({ key: name, icon: "📦", label: name, right: `${n} cảnh báo` }));
 
-  // Chia nhóm: "Đang mở" theo MỨC ƯU TIÊN, "Đã xử lý" theo NGÀY. Chỉ vẽ `limit` cảnh báo đầu.
+  // Chia nhóm: "Đang mở" theo MỨC ƯU TIÊN, "Đã xác nhận" / "Đã xử lý" theo NGÀY. Chỉ vẽ `limit` cảnh báo đầu.
   const visible = filtered.slice(0, limit);
   const groups = [];
   if (isOpenTab) {
@@ -187,7 +191,7 @@ export default function Alerts() {
     const ids = filtered.map((a) => a.id);
     const nDisc = filtered.filter((a) => a.alert_type === "discrepancy").length;
     const warn = nDisc > 0 ? `\n\nTrong đó có ${nDisc} cảnh báo CHÊNH LỆCH — chỉ xác nhận khi đã xử lý xong ở phiếu nhập.` : "";
-    if (!window.confirm(`Đánh dấu ${ids.length} cảnh báo đang hiển thị là ĐÃ XỬ LÝ?${warn}`)) return;
+    if (!window.confirm(`Xác nhận ${ids.length} cảnh báo đang hiển thị?${warn}`)) return;
     setBulkBusy(true);
     try {
       const res = await api.acknowledgeAlertsBulk(ids);
@@ -200,7 +204,7 @@ export default function Alerts() {
     }
   }
 
-  const loading = !openAlerts && !doneAlerts && !errorMsg;
+  const loading = !openAlerts && !doneAlerts && !resolvedAlerts && !errorMsg;
 
   return (
     <main className="page-main">
@@ -212,8 +216,11 @@ export default function Alerts() {
           <button className={`chip${isOpenTab ? " active" : ""}`} onClick={() => pick(setStatusTab)("open")}>
             Đang mở ({openAlerts?.length ?? "…"})
           </button>
-          <button className={`chip${!isOpenTab ? " active" : ""}`} onClick={() => pick(setStatusTab)("acknowledged")}>
-            Đã xử lý ({doneAlerts?.length ?? "…"})
+          <button className={`chip${statusTab === "acknowledged" ? " active" : ""}`} onClick={() => pick(setStatusTab)("acknowledged")}>
+            Đã xác nhận ({doneAlerts?.length ?? "…"})
+          </button>
+          <button className={`chip${isResolvedTab ? " active" : ""}`} onClick={() => pick(setStatusTab)("resolved")}>
+            Đã xử lý ({resolvedAlerts?.length ?? "…"})
           </button>
         </div>
 
@@ -229,7 +236,7 @@ export default function Alerts() {
               >
                 <span className="alertCard-count">{totalForTypes}</span>
                 <span className="alertCard-label">🗂️ Tất cả loại</span>
-                <span className="alertCard-hint">{isOpenTab ? "Mọi cảnh báo đang mở" : "Mọi cảnh báo đã xử lý"}</span>
+                <span className="alertCard-hint">{isOpenTab ? "Mọi cảnh báo đang mở" : isResolvedTab ? "Mọi cảnh báo đã xử lý" : "Mọi cảnh báo đã xác nhận"}</span>
               </button>
               {shownTypes.map((t) => (
                 <button
@@ -295,7 +302,11 @@ export default function Alerts() {
             )}
 
             {base.length === 0 && (
-              <div className="empty">{isOpenTab ? "Không có cảnh báo nào đang mở 🎉" : "Chưa có cảnh báo nào đã xử lý"}</div>
+              <div className="empty">{isOpenTab
+                  ? "Không có cảnh báo nào đang mở 🎉"
+                  : isResolvedTab
+                    ? "Chưa có cảnh báo nào đã xử lý"
+                    : "Chưa có cảnh báo nào đã xác nhận"}</div>
             )}
             {base.length > 0 && filtered.length === 0 && <div className="empty">Không có cảnh báo nào khớp bộ lọc đang chọn.</div>}
 
@@ -380,7 +391,7 @@ export default function Alerts() {
                         </div>
                         {isOpenTab && (
                           <button className="tapbtn" disabled={ackBusy === a.id} onClick={() => handleAck(a.id)}>
-                            {ackBusy === a.id ? "…" : "Đã xử lý"}
+                            {ackBusy === a.id ? "…" : "Xác nhận"}
                           </button>
                         )}
                         {isExpanded && <AlertDetail alertId={a.id} />}

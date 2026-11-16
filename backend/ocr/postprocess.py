@@ -8,6 +8,8 @@ import unicodedata
 from datetime import date, datetime
 from typing import Optional
 
+from ocr.fix_lot import fix_lot
+
 try:
     from rapidfuzz import fuzz, process
 except ImportError:  # pragma: no cover
@@ -51,10 +53,18 @@ def parse_date(raw: str) -> Optional[date]:
     return None
 
 
-def parse_batch_code(raw: str) -> Optional[str]:
+def parse_batch_code_raw(raw: str) -> Optional[str]:
+    """Mã lô THÔ đọc bằng regex, chưa sửa — giữ lại để báo cáo trước/sau."""
     text = normalize_text(raw)
     m = BATCH_CODE_PATTERN.search(text)
     return m.group(1) if m else None
+
+
+def parse_batch_code(raw: str) -> Optional[str]:
+    """Mã lô đã hậu xử lý: đọc bằng regex rồi sửa nhầm lẫn chữ/số theo mẫu
+    mã lô hợp lệ (ocr/fix_lot.py, vd LOO8Z -> L008Z, L1631 -> L163I)."""
+    code = parse_batch_code_raw(raw)
+    return fix_lot(code) if code else None
 
 
 def parse_quantity(raw: str) -> Optional[float]:

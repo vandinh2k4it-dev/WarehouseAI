@@ -84,7 +84,7 @@ export default function AlertDetail({ alertId }) {
 
       {alreadyFixed && (
         <div className="adNotice">
-          ✅ Dòng hàng này sau đó đã được đếm lại và {data.line_latest_session_status === "completed" ? "khớp số" : "xác nhận ghi đè"} — bạn có thể bấm "Đã xử lý" cho cảnh báo này.
+          ✅ Dòng hàng này sau đó đã được đếm lại và {data.line_latest_session_status === "completed" ? "khớp số" : "xác nhận ghi đè"} — bạn có thể bấm "Xác nhận" cho cảnh báo này.
         </div>
       )}
 

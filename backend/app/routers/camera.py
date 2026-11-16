@@ -4,6 +4,7 @@ import subprocess
 import time
 from datetime import datetime, timezone
 from pathlib import Path
+from typing import Optional
 
 from fastapi import APIRouter, Depends, HTTPException, UploadFile, File, Form
 from sqlalchemy.orm import Session
@@ -422,7 +423,13 @@ def count_video_segment(  # def (không phải async): đếm video là việc n
     session_id: int,
     file: UploadFile = File(...),
     threshold_pct: float = Form(DEFAULT_THRESHOLD_PCT),
-    conf: float = Form(0.5),
+    # Bỏ trống: theo count_config (A 0.30, B/C/D 0.10), hoặc 0.5 nếu không chọn cấu hình (như cũ).
+    conf: Optional[float] = Form(None),
+    # Cấu hình đếm A–D (Bảng 3.11b, camera/count_pipeline.COUNT_PRESETS): trọn bộ
+    # conf + tham số ByteTrack + cách tính số đếm. Bỏ trống = hành vi cũ.
+    count_config: Optional[str] = Form(None),
+    line_axis: str = Form("x"),   # "x": vạch dọc (mặc định, khớp báo cáo) | "y": vạch ngang — chỉ dùng ở cấu hình D
+    line_frac: float = Form(0.5),  # vị trí vạch theo tỉ lệ 0-1
     db: Session = Depends(get_db),
 ):
     """Nhận video quay TRỰC TIẾP từ điện thoại (qua trang mobile.html), tự
@@ -452,7 +459,7 @@ def count_video_segment(  # def (không phải async): đếm video là việc n
         )
 
     try:
-        from camera.count_pipeline import count_boxes_in_video, CARTON_CLASS_NAME
+        from camera.count_pipeline import count_boxes_in_video, CARTON_CLASS_NAME, validate_count_options
     except ImportError as e:
         raise HTTPException(
             status_code=500,
@@ -461,6 +468,12 @@ def count_video_segment(  # def (không phải async): đếm video là việc n
                 "Chạy: pip install ultralytics (xem requirements.txt)."
             ),
         )
+    # Kiểm tra tham số cấu hình đếm TRƯỚC khi lưu video lên đĩa.
+    count_config = (count_config or "").strip().upper() or None  # "" / không gửi = hành vi cũ
+    try:
+        validate_count_options(count_config, line_axis, line_frac)
+    except ValueError as e:
+        raise HTTPException(status_code=422, detail=str(e))
 
     model_path = os.getenv("CARTON_MODEL_PATH", "yolov8s.pt")
     upload_dir = Path("uploads/camera_videos")
@@ -488,6 +501,9 @@ def count_video_segment(  # def (không phải async): đếm video là việc n
             target_class_name=CARTON_CLASS_NAME,
             save_annotated=True,
             output_dir=str(annotated_raw_dir),
+            count_config=count_config,
+            line_axis=line_axis,
+            line_frac=line_frac,
         )
         model_seconds = time.perf_counter() - model_started
     except Exception as e:
@@ -550,8 +566,13 @@ def count_video_segment(  # def (không phải async): đếm video là việc n
     stop_result.inference_seconds = round(model_seconds, 2)
     stop_result.processing_seconds = round(time.perf_counter() - processing_started, 2)
     stop_result.total_frames = result.total_frames
+    stop_result.count_config = result.count_config
+    stop_result.conf_used = result.conf_used
+    stop_result.counts_by_config = result.counts_by_config
     print(
-        f"[count-video] Phiên #{session_id}: mô hình {model_seconds:.2f}s "
+        f"[count-video] Phiên #{session_id}: cấu hình {result.count_config or 'mặc định'} "
+        f"(conf {result.conf_used}, line {line_axis}@{line_frac}) -> {result.counted_quantity} thùng; "
+        f"mô hình {model_seconds:.2f}s "
         f"({result.total_frames} khung hình), tổng xử lý {stop_result.processing_seconds:.2f}s"
     )
     return stop_result

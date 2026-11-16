@@ -710,7 +710,7 @@ button.ghost {
 }
 
 /* ==========================================================
-   CẢNH BÁO — danh sách hàng, mỗi hàng có nút "Đã xử lý"
+   CẢNH BÁO — danh sách hàng, mỗi hàng có nút "Xác nhận"
    ========================================================== */
 .alertList {
   display: flex;
@@ -901,7 +901,7 @@ button.ghost {
 }
 
 /* ==========================================================
-   CHIP TOGGLE (Đang mở / Đã xử lý ở trang Cảnh báo)
+   CHIP TOGGLE (Đang mở / Đã xác nhận / Đã xử lý ở trang Cảnh báo)
    ========================================================== */
 .chips {
   display: flex;

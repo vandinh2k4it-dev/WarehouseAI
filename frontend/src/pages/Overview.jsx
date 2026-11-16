@@ -234,7 +234,7 @@ export default function Overview() {
                     </Link>
                   </div>
                   <button className="tapbtn" disabled={ackBusy === a.id} onClick={() => handleAck(a.id)}>
-                    {ackBusy === a.id ? "…" : "Đã xử lý"}
+                    {ackBusy === a.id ? "…" : "Xác nhận"}
                   </button>
                 </div>
               );

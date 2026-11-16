@@ -1,0 +1,72 @@
+
+===== Thí nghiệm 2x2 bắt đầu 2026-11-16 15:00:58 =====
+Số thật Q: D:\KhoaLuan\App\WarehouseAI\giao_viec_claude\giao_viec_claude\gt.csv -> video1=34, video3=12, video5=13, video6=29, video7=15, video9=27, video10=18, video13=26, video15=6, video16=5
+NOTICE:  database "warehouse_db_tn_2x2_d" does not exist, skipping
+Khôi phục warehouse_db_tn_2x2_d từ backup\truoc_sua_doichieu.sql (1.6s), đã xoá push_subscriptions
+Cấu hình: D; vạch ảo: x@0.5
+Mô hình: models/carton_counter_best_yolov8s.pt (file D:\KhoaLuan\App\WarehouseAI\backend\models/carton_counter_best_yolov8s.pt)
+D:\KhoaLuan\App\WarehouseAI\backend\venv\Lib\site-packages\pydantic\_internal\_fields.py:132: UserWarning: Field "model_version" in CameraSegmentStopRequest has conflict with protected namespace "model_".
+
+You may be able to resolve this warning by setting `model_config['protected_namespaces'] = ()`.
+  warnings.warn(
+[count-config] nhận: count_config='D' model=models/carton_counter_best_yolov8s.pt conf=0.1 iou=0.45 line_axis=x line_frac=0.5 tracker_yaml=C:\Users\ACER\AppData\Local\Temp\warehouse_bytetrack_D.yaml
+[count-config] tracker đã nạp: BYTETracker id=0x161996f6e40 track_high=0.5 track_low=0.1 new_track=0.6 match=0.8 buffer=150 conf=0.1 frame_id=1 (1 = tracker mới, không giữ từ yêu cầu trước)
+[count-config] kết quả: Counter.result('D') = 12 (L_min=11, fps=21.20, W×H=1280×720, 62 ID, 329 khung); theo cấu hình: {'B': 62, 'C': 54, 'D': 12}
+[annotated-video] Đã chuyển đổi sang H.264 + phục vụ -> /media/annotated/session_953.mp4
+[count-video] Phiên #953: cấu hình D (conf 0.1, line x@0.5) -> 12 thùng; mô hình 38.11s (329 khung hình), tổng xử lý 40.75s
+video1 Q=34 cfg=D: Q̂=12 (D, conf 0.1, theo cấu hình {'B': 62, 'C': 54, 'D': 12}) -> flagged; 46.8s
+[count-config] nhận: count_config='D' model=models/carton_counter_best_yolov8s.pt conf=0.1 iou=0.45 line_axis=x line_frac=0.5 tracker_yaml=C:\Users\ACER\AppData\Local\Temp\warehouse_bytetrack_D.yaml
+[count-config] tracker đã nạp: BYTETracker id=0x161998a96a0 track_high=0.5 track_low=0.1 new_track=0.6 match=0.8 buffer=150 conf=0.1 frame_id=1 (1 = tracker mới, không giữ từ yêu cầu trước)
+[count-config] kết quả: Counter.result('D') = 5 (L_min=15, fps=30.00, W×H=720×1280, 14 ID, 325 khung); theo cấu hình: {'B': 14, 'C': 12, 'D': 5}
+[annotated-video] Đã chuyển đổi sang H.264 + phục vụ -> /media/annotated/session_960.mp4
+[count-video] Phiên #960: cấu hình D (conf 0.1, line x@0.5) -> 5 thùng; mô hình 29.59s (325 khung hình), tổng xử lý 31.87s
+video3 Q=12 cfg=D: Q̂=5 (D, conf 0.1, theo cấu hình {'B': 14, 'C': 12, 'D': 5}) -> flagged; 31.9s
+[count-config] nhận: count_config='D' model=models/carton_counter_best_yolov8s.pt conf=0.1 iou=0.45 line_axis=x line_frac=0.5 tracker_yaml=C:\Users\ACER\AppData\Local\Temp\warehouse_bytetrack_D.yaml
+[count-config] tracker đã nạp: BYTETracker id=0x161effc53a0 track_high=0.5 track_low=0.1 new_track=0.6 match=0.8 buffer=150 conf=0.1 frame_id=1 (1 = tracker mới, không giữ từ yêu cầu trước)
+[count-config] kết quả: Counter.result('D') = 4 (L_min=15, fps=30.00, W×H=720×1280, 20 ID, 683 khung); theo cấu hình: {'B': 20, 'C': 20, 'D': 4}
+[annotated-video] Đã chuyển đổi sang H.264 + phục vụ -> /media/annotated/session_967.mp4
+[count-video] Phiên #967: cấu hình D (conf 0.1, line x@0.5) -> 4 thùng; mô hình 65.19s (683 khung hình), tổng xử lý 69.25s
+video5 Q=13 cfg=D: Q̂=4 (D, conf 0.1, theo cấu hình {'B': 20, 'C': 20, 'D': 4}) -> flagged; 69.3s
+[count-config] nhận: count_config='D' model=models/carton_counter_best_yolov8s.pt conf=0.1 iou=0.45 line_axis=x line_frac=0.5 tracker_yaml=C:\Users\ACER\AppData\Local\Temp\warehouse_bytetrack_D.yaml
+[count-config] tracker đã nạp: BYTETracker id=0x16194f3de80 track_high=0.5 track_low=0.1 new_track=0.6 match=0.8 buffer=150 conf=0.1 frame_id=1 (1 = tracker mới, không giữ từ yêu cầu trước)
+[count-config] kết quả: Counter.result('D') = 14 (L_min=15, fps=30.00, W×H=720×1280, 52 ID, 240 khung); theo cấu hình: {'B': 52, 'C': 37, 'D': 14}
+[annotated-video] Đã chuyển đổi sang H.264 + phục vụ -> /media/annotated/session_974.mp4
+[count-video] Phiên #974: cấu hình D (conf 0.1, line x@0.5) -> 14 thùng; mô hình 25.91s (240 khung hình), tổng xử lý 27.57s
+video6 Q=29 cfg=D: Q̂=14 (D, conf 0.1, theo cấu hình {'B': 52, 'C': 37, 'D': 14}) -> flagged; 27.6s
+[count-config] nhận: count_config='D' model=models/carton_counter_best_yolov8s.pt conf=0.1 iou=0.45 line_axis=x line_frac=0.5 tracker_yaml=C:\Users\ACER\AppData\Local\Temp\warehouse_bytetrack_D.yaml
+[count-config] tracker đã nạp: BYTETracker id=0x161998bee10 track_high=0.5 track_low=0.1 new_track=0.6 match=0.8 buffer=150 conf=0.1 frame_id=1 (1 = tracker mới, không giữ từ yêu cầu trước)
+[count-config] kết quả: Counter.result('D') = 16 (L_min=15, fps=30.00, W×H=720×1280, 34 ID, 434 khung); theo cấu hình: {'B': 34, 'C': 32, 'D': 16}
+[annotated-video] Đã chuyển đổi sang H.264 + phục vụ -> /media/annotated/session_981.mp4
+[count-video] Phiên #981: cấu hình D (conf 0.1, line x@0.5) -> 16 thùng; mô hình 40.51s (434 khung hình), tổng xử lý 43.25s
+video7 Q=15 cfg=D: Q̂=16 (D, conf 0.1, theo cấu hình {'B': 34, 'C': 32, 'D': 16}) -> flagged; 43.3s
+[count-config] nhận: count_config='D' model=models/carton_counter_best_yolov8s.pt conf=0.1 iou=0.45 line_axis=x line_frac=0.5 tracker_yaml=C:\Users\ACER\AppData\Local\Temp\warehouse_bytetrack_D.yaml
+[count-config] tracker đã nạp: BYTETracker id=0x16199927da0 track_high=0.5 track_low=0.1 new_track=0.6 match=0.8 buffer=150 conf=0.1 frame_id=1 (1 = tracker mới, không giữ từ yêu cầu trước)
+[count-config] kết quả: Counter.result('D') = 13 (L_min=15, fps=30.00, W×H=720×1280, 71 ID, 564 khung); theo cấu hình: {'B': 71, 'C': 63, 'D': 13}
+[annotated-video] Đã chuyển đổi sang H.264 + phục vụ -> /media/annotated/session_988.mp4
+[count-video] Phiên #988: cấu hình D (conf 0.1, line x@0.5) -> 13 thùng; mô hình 61.37s (564 khung hình), tổng xử lý 65.31s
+video9 Q=27 cfg=D: Q̂=13 (D, conf 0.1, theo cấu hình {'B': 71, 'C': 63, 'D': 13}) -> flagged; 65.3s
+[count-config] nhận: count_config='D' model=models/carton_counter_best_yolov8s.pt conf=0.1 iou=0.45 line_axis=x line_frac=0.5 tracker_yaml=C:\Users\ACER\AppData\Local\Temp\warehouse_bytetrack_D.yaml
+[count-config] tracker đã nạp: BYTETracker id=0x1619d7f81d0 track_high=0.5 track_low=0.1 new_track=0.6 match=0.8 buffer=150 conf=0.1 frame_id=1 (1 = tracker mới, không giữ từ yêu cầu trước)
+[count-config] kết quả: Counter.result('D') = 4 (L_min=15, fps=30.00, W×H=720×1280, 32 ID, 388 khung); theo cấu hình: {'B': 32, 'C': 32, 'D': 4}
+[annotated-video] Đã chuyển đổi sang H.264 + phục vụ -> /media/annotated/session_995.mp4
+[count-video] Phiên #995: cấu hình D (conf 0.1, line x@0.5) -> 4 thùng; mô hình 40.00s (388 khung hình), tổng xử lý 42.67s
+video10 Q=18 cfg=D: Q̂=4 (D, conf 0.1, theo cấu hình {'B': 32, 'C': 32, 'D': 4}) -> flagged; 42.7s
+[count-config] nhận: count_config='D' model=models/carton_counter_best_yolov8s.pt conf=0.1 iou=0.45 line_axis=x line_frac=0.5 tracker_yaml=C:\Users\ACER\AppData\Local\Temp\warehouse_bytetrack_D.yaml
+[count-config] tracker đã nạp: BYTETracker id=0x16199914050 track_high=0.5 track_low=0.1 new_track=0.6 match=0.8 buffer=150 conf=0.1 frame_id=1 (1 = tracker mới, không giữ từ yêu cầu trước)
+[count-config] kết quả: Counter.result('D') = 20 (L_min=15, fps=29.94, W×H=720×1280, 52 ID, 490 khung); theo cấu hình: {'B': 52, 'C': 47, 'D': 20}
+[annotated-video] Đã chuyển đổi sang H.264 + phục vụ -> /media/annotated/session_1002.mp4
+[count-video] Phiên #1002: cấu hình D (conf 0.1, line x@0.5) -> 20 thùng; mô hình 48.81s (490 khung hình), tổng xử lý 52.03s
+video13 Q=26 cfg=D: Q̂=20 (D, conf 0.1, theo cấu hình {'B': 52, 'C': 47, 'D': 20}) -> flagged; 52.0s
+[count-config] nhận: count_config='D' model=models/carton_counter_best_yolov8s.pt conf=0.1 iou=0.45 line_axis=x line_frac=0.5 tracker_yaml=C:\Users\ACER\AppData\Local\Temp\warehouse_bytetrack_D.yaml
+[count-config] tracker đã nạp: BYTETracker id=0x1619d8450d0 track_high=0.5 track_low=0.1 new_track=0.6 match=0.8 buffer=150 conf=0.1 frame_id=1 (1 = tracker mới, không giữ từ yêu cầu trước)
+[count-config] kết quả: Counter.result('D') = 3 (L_min=15, fps=30.00, W×H=720×1280, 15 ID, 234 khung); theo cấu hình: {'B': 15, 'C': 12, 'D': 3}
+[annotated-video] Đã chuyển đổi sang H.264 + phục vụ -> /media/annotated/session_1009.mp4
+[count-video] Phiên #1009: cấu hình D (conf 0.1, line x@0.5) -> 3 thùng; mô hình 21.79s (234 khung hình), tổng xử lý 23.31s
+video15 Q=6 cfg=D: Q̂=3 (D, conf 0.1, theo cấu hình {'B': 15, 'C': 12, 'D': 3}) -> flagged; 23.3s
+[count-config] nhận: count_config='D' model=models/carton_counter_best_yolov8s.pt conf=0.1 iou=0.45 line_axis=x line_frac=0.5 tracker_yaml=C:\Users\ACER\AppData\Local\Temp\warehouse_bytetrack_D.yaml
+[count-config] tracker đã nạp: BYTETracker id=0x161e9fdeed0 track_high=0.5 track_low=0.1 new_track=0.6 match=0.8 buffer=150 conf=0.1 frame_id=1 (1 = tracker mới, không giữ từ yêu cầu trước)
+[count-config] kết quả: Counter.result('D') = 3 (L_min=15, fps=30.00, W×H=720×1280, 12 ID, 313 khung); theo cấu hình: {'B': 12, 'C': 10, 'D': 3}
+[annotated-video] Đã chuyển đổi sang H.264 + phục vụ -> /media/annotated/session_1016.mp4
+[count-video] Phiên #1016: cấu hình D (conf 0.1, line x@0.5) -> 3 thùng; mô hình 29.93s (313 khung hình), tổng xử lý 32.17s
+video16 Q=5 cfg=D: Q̂=3 (D, conf 0.1, theo cấu hình {'B': 12, 'C': 10, 'D': 3}) -> flagged; 32.2s; bỏ d=[0] (<=0)
+Xong 2026-11-16 15:08:20: 69 dòng -> D:\KhoaLuan\App\WarehouseAI\backend\ketqua_doichieu\ket_qua_theo_dong_D_vachdoc.csv

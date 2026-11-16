@@ -68,6 +68,14 @@ import cv2  # ultralytics tự kéo theo opencv-python làm dependency — khôn
 # cần khai báo riêng trong requirements.txt, cùng bản luôn đi kèm.
 import numpy as np  # dùng để che đen vùng ngoài ROI — xem _apply_roi_mask() bên dưới
 
+# Logic đếm cấu hình A–D (L_min, vạch ảo) — dùng chung với script thực nghiệm
+# camera/run_counting.py. Import được cả khi backend import module này
+# (camera.count_pipeline) lẫn khi chạy thẳng `python camera/count_pipeline.py`.
+try:
+    from camera.count_logic import Counter, l_min
+except ImportError:  # pragma: no cover — chạy như script, thư mục camera/ nằm trong sys.path
+    from count_logic import Counter, l_min
+
 
 DEFAULT_BACKEND_URL = "http://localhost:8000"
 CARTON_CLASS_NAME = "carton_box"  # đúng tên lớp đã định nghĩa trong notebook (CFG.CLASS_NAMES)
@@ -90,6 +98,61 @@ CARTON_TRACKER_CONFIG = str(Path(__file__).resolve().parent / "carton_bytetrack.
 # ĐÁNH ĐỔI: nếu quay CẬN CẢNH 1 thùng lớn, bộ lọc này CÓ THỂ loại nhầm
 # thùng thật — nếu gặp trường hợp đó, tăng MAX_BOX_AREA_RATIO lên 0.75-0.8.
 MAX_BOX_AREA_RATIO = 0.65
+
+# Cấu hình đếm A–D (Bảng 3.11b — khớp camera/run_counting.py). Mỗi cấu hình
+# mang TRỌN bộ tham số: ngưỡng conf + tham số ByteTrack + cách tính số đếm.
+#   A: cấu hình ban đầu — để đối chiếu
+#   B: sửa 3 điểm bất hợp lý của ByteTrack; đếm số track ID khác nhau
+#   C: B + L_min (loại ID tồn tại ngắn hơn ceil(0,5 * fps) khung)
+#   D: C + vạch ảo (chỉ đếm khi tâm thùng đi qua vạch)
+# count_config=None (mặc định): GIỮ NGUYÊN hành vi cũ — tracker theo file
+# carton_bytetrack.yaml, conf do người gọi truyền (mặc định 0.5), đếm số ID —
+# cho tới khi có kết quả thí nghiệm.
+_TRACKER_A = dict(track_high_thresh=0.25, track_low_thresh=0.10, new_track_thresh=0.25, match_thresh=0.7)
+_TRACKER_B = dict(track_high_thresh=0.50, track_low_thresh=0.10, new_track_thresh=0.60, match_thresh=0.8)
+COUNT_PRESETS = {
+    "A": dict(conf=0.30, tracker=_TRACKER_A),
+    "B": dict(conf=0.10, tracker=_TRACKER_B),
+    "C": dict(conf=0.10, tracker=_TRACKER_B),  # cùng lượt theo dõi với B, chỉ khác hậu xử lý
+    "D": dict(conf=0.10, tracker=_TRACKER_B),
+}
+COUNT_CONFIGS = tuple(COUNT_PRESETS)  # ("A", "B", "C", "D")
+DEFAULT_COUNT_CONFIG = None
+DEFAULT_CONF = 0.5  # conf khi KHÔNG chọn cấu hình (hành vi cũ)
+LINE_AXES = ("y", "x")  # "y": vạch ngang (thùng đi dọc khung hình); "x": vạch dọc
+DEFAULT_LINE_AXIS = "x"  # vạch DỌC ở 50% chiều ngang — khớp Bảng 3.11b / mục 4.3.3 báo cáo
+DEFAULT_LINE_FRAC = 0.5  # vị trí vạch theo tỉ lệ chiều cao (axis y) / chiều rộng (axis x)
+
+
+def _tracker_yaml_for(count_config: str) -> str:
+    """Đường dẫn file cấu hình ByteTrack của cấu hình A–D (giống run_counting.write_yaml;
+    track_buffer 150 và fuse_score True như carton_bytetrack.yaml). Ghi vào thư mục
+    tạm với tên cố định theo cấu hình — nội dung không đổi nên ghi lại mỗi lần cũng
+    an toàn, và không để sót file rác nếu đếm lỗi giữa chừng."""
+    import tempfile
+    tracker = COUNT_PRESETS[count_config]["tracker"]
+    path = Path(tempfile.gettempdir()) / f"warehouse_bytetrack_{count_config}.yaml"
+    with open(path, "w", encoding="utf-8") as f:
+        f.write(
+            "tracker_type: bytetrack\n"
+            f"track_high_thresh: {tracker['track_high_thresh']}\n"
+            f"track_low_thresh: {tracker['track_low_thresh']}\n"
+            f"new_track_thresh: {tracker['new_track_thresh']}\n"
+            "track_buffer: 150\n"
+            f"match_thresh: {tracker['match_thresh']}\n"
+            "fuse_score: True\n"
+        )
+    return str(path)
+
+
+def validate_count_options(count_config: str | None, line_axis: str, line_frac: float) -> None:
+    """Báo lỗi rõ ràng (ValueError) nếu tham số cấu hình đếm không hợp lệ."""
+    if count_config is not None and count_config not in COUNT_CONFIGS:
+        raise ValueError(f"count_config phải là một trong {COUNT_CONFIGS} hoặc để trống, nhận được {count_config!r}")
+    if line_axis not in LINE_AXES:
+        raise ValueError(f"line_axis phải là một trong {LINE_AXES}, nhận được {line_axis!r}")
+    if not 0.0 < line_frac < 1.0:
+        raise ValueError(f"line_frac phải nằm trong khoảng (0, 1), nhận được {line_frac!r}")
 
 
 def _is_plausible_box_size(x1: float, y1: float, x2: float, y2: float, frame_w: int, frame_h: int) -> bool:
@@ -138,19 +201,31 @@ class CountResult:
     ended_at: datetime = None
     model_warning: str | None = None  # cảnh báo nếu nghi ngờ đang dùng SAI model (xem bên dưới)
     annotated_video_path: Optional[str] = None  # đường dẫn video ĐÃ tự vẽ khung hộp + số đếm chạy
+    count_config: str | None = DEFAULT_COUNT_CONFIG  # cấu hình A–D đã dùng; None = hành vi cũ
+    counts_by_config: dict = field(default_factory=dict)  # số đếm các cấu hình dùng CHUNG lượt theo dõi này (B/C/D)
+    conf_used: float | None = None  # ngưỡng conf thực tế đã dùng
+    tracker_config: str | None = None  # file cấu hình ByteTrack thực tế đã dùng
 
 
 def count_boxes_in_video(
     model_path: str,
     video_path: str,
-    conf: float = 0.5,
+    conf: float | None = None,
     iou: float = 0.45,
     target_class_name: str | None = CARTON_CLASS_NAME,
     save_annotated: bool = False,
     output_dir: str | None = None,
     roi: tuple[float, float, float, float] | None = None,
+    count_config: str | None = DEFAULT_COUNT_CONFIG,
+    line_axis: str = DEFAULT_LINE_AXIS,
+    line_frac: float = DEFAULT_LINE_FRAC,
 ) -> CountResult:
     """Chạy YOLOv8 + ByteTrack trên video, trả về số thùng đếm được DUY NHẤT.
+
+    count_config: "A" | "B" | "C" | "D" — trọn bộ conf + tham số ByteTrack +
+    cách tính số đếm theo COUNT_PRESETS; None = hành vi cũ (carton_bytetrack.yaml,
+    conf mặc định 0.5, đếm số ID). line_axis/line_frac: vạch ảo, chỉ dùng ở "D".
+    conf: nếu truyền thì ƯU TIÊN hơn conf của cấu hình; để None thì lấy theo cấu hình.
 
     target_class_name: nếu model có nhiều lớp (vd. đang test tạm bằng
     yolov8s.pt gốc/COCO), chỉ đếm các track thuộc lớp này. Đặt None để đếm
@@ -163,6 +238,18 @@ def count_boxes_in_video(
     Dùng camera/pick_roi.py để tự chọn vùng này bằng cách kéo chuột, không
     cần tự tính toạ độ bằng tay.
     """
+    validate_count_options(count_config, line_axis, line_frac)
+    preset = COUNT_PRESETS.get(count_config)
+    if conf is None:
+        conf = preset["conf"] if preset else DEFAULT_CONF
+    tracker_config = _tracker_yaml_for(count_config) if preset else CARTON_TRACKER_CONFIG
+    print(
+        f"[count-config] nhận: count_config={count_config!r} model={model_path} conf={conf} iou={iou} "
+        f"line_axis={line_axis} line_frac={line_frac} tracker_yaml={tracker_config}",
+        flush=True,
+    )
+    # YOLO mới cho MỖI lần gọi -> predictor/tracker không bị giữ lại giữa các
+    # yêu cầu (persist=True bên dưới chỉ nối ID giữa các khung trong CÙNG video).
     model = YOLO(model_path)
     class_names = model.names  # {id: name}
 
@@ -215,6 +302,14 @@ def count_boxes_in_video(
     # khác chỉ để đọc FPS rồi đóng ngay, giờ dùng chung 1 cap luôn cho gọn.
     source_fps = cap.get(cv2.CAP_PROP_FPS) or 25.0
 
+    # Bộ đếm cấu hình B/C/D (count_logic.Counter) — tạo trước vòng lặp, cập
+    # nhật mỗi khung SAU bộ lọc lớp + lọc khung quá lớn (65%). Luồng không báo
+    # được kích thước (W/H = 0) thì lấy theo khung hình đầu tiên.
+    ctr = Counter(
+        int(cap.get(cv2.CAP_PROP_FRAME_WIDTH)), int(cap.get(cv2.CAP_PROP_FRAME_HEIGHT)),
+        source_fps, line_axis=line_axis, line_frac=line_frac,
+    )
+
     # Đường dẫn output CỐ ĐỊNH, do CHÍNH mình ghi ra bằng OpenCV — khác hẳn
     # cách cũ (để Ultralytics tự save=True rồi phải dò tìm đệ quy file nó
     # lưu ở đâu, vì Ultralytics tự chèn thêm thư mục con không đoán trước
@@ -232,6 +327,8 @@ def count_boxes_in_video(
             break  # hết video
 
         frame_count += 1
+        if ctr.W <= 0 or ctr.H <= 0:
+            ctr.H, ctr.W = frame.shape[:2]
         model_input = _apply_roi_mask(frame, roi) if roi is not None else frame
 
         # persist=True: giữ trạng thái track (ID thùng) NỐI TIẾP giữa các
@@ -241,10 +338,23 @@ def count_boxes_in_video(
         # sẽ bị coi là 1 video MỚI, ID không nối tiếp được giữa các khung,
         # đếm sai hoàn toàn.
         results = model.track(
-            model_input, conf=conf, iou=iou, tracker=CARTON_TRACKER_CONFIG,
+            model_input, conf=conf, iou=iou, tracker=tracker_config,
             persist=True, verbose=False,
         )
         result = results[0]  # model.track() luôn trả về list, kể cả đưa vào đúng 1 khung hình
+        if frame_count == 1:
+            # Ghi log tham số ByteTrack THẬT SỰ đã nạp (đọc từ tracker đang chạy,
+            # không phải từ preset) — để chắc cấu hình đã được áp dụng.
+            trk = getattr(getattr(model, "predictor", None), "trackers", [None])[0]
+            a = getattr(trk, "args", None)
+            print(
+                f"[count-config] tracker đã nạp: {type(trk).__name__} id={id(trk):#x} "
+                f"track_high={getattr(a, 'track_high_thresh', '?')} track_low={getattr(a, 'track_low_thresh', '?')} "
+                f"new_track={getattr(a, 'new_track_thresh', '?')} match={getattr(a, 'match_thresh', '?')} "
+                f"buffer={getattr(a, 'track_buffer', '?')} conf={model.predictor.args.conf} "
+                f"frame_id={getattr(trk, 'frame_id', '?')} (1 = tracker mới, không giữ từ yêu cầu trước)",
+                flush=True,
+            )
 
         boxes = result.boxes
         has_boxes = boxes is not None and boxes.id is not None
@@ -256,6 +366,7 @@ def count_boxes_in_video(
             confs = boxes.conf.tolist()
             xyxy_list = boxes.xyxy.tolist()
 
+            kept_ids, kept_boxes = [], []
             for tid, cid, c, box_xyxy in zip(track_ids, cls_ids, confs, xyxy_list):
                 if filter_by_class and class_names.get(cid) != target_class_name:
                     continue
@@ -264,6 +375,9 @@ def count_boxes_in_video(
                     continue  # nghi ngờ tường/tủ máy/vật thể lớn tĩnh -> bỏ qua, không đếm
                 seen_track_ids.add(tid)
                 confidences.append(c)
+                kept_ids.append(tid)
+                kept_boxes.append(box_xyxy)
+            ctr.update(kept_ids, kept_boxes)  # mỗi khung 1 lần, sau bộ lọc 65%
 
         # --- Vẽ khung hình đã annotate + số đếm chạy, ghi ra video ---
         if save_annotated:
@@ -298,9 +412,29 @@ def count_boxes_in_video(
 
     ended_at = datetime.now(timezone.utc)
     avg_conf = sum(confidences) / len(confidences) if confidences else 0.0
+    # B/C/D dùng chung 1 lượt theo dõi (tham số B) -> tính được cả 3 từ cùng lượt
+    # để so sánh; A có tracker riêng nên chỉ có số của A.
+    if count_config == "A":
+        counts_by_config = {"A": ctr.result("A")}
+    elif count_config in ("B", "C", "D"):
+        counts_by_config = {cfg: ctr.result(cfg) for cfg in ("B", "C", "D")}
+    else:
+        counts_by_config = {}
+    # None (hành vi cũ) = số track ID khác nhau = ctr.result("B") = len(seen_track_ids)
+    counted = ctr.result(count_config) if count_config else ctr.result("B")
+    print(
+        f"[count-config] kết quả: Counter.result({count_config or 'B'!r}) = {counted} "
+        f"(L_min={l_min(source_fps)}, fps={source_fps:.2f}, W×H={ctr.W}×{ctr.H}, "
+        f"{len(ctr.stats)} ID, {frame_count} khung); theo cấu hình: {counts_by_config}",
+        flush=True,
+    )
 
     return CountResult(
-        counted_quantity=len(seen_track_ids),
+        counted_quantity=counted,
+        count_config=count_config,
+        counts_by_config=counts_by_config,
+        conf_used=conf,
+        tracker_config=tracker_config,
         avg_detection_confidence=round(avg_conf, 4),
         total_frames=frame_count,
         track_ids=sorted(seen_track_ids),
@@ -343,7 +477,8 @@ def main():
     parser = argparse.ArgumentParser(description="Đếm thùng carton bằng YOLOv8+ByteTrack và đẩy kết quả lên backend")
     parser.add_argument("--video", required=True, help="Đường dẫn video hoặc URL luồng camera (RTSP/webcam index)")
     parser.add_argument("--model", required=True, help="Đường dẫn file .pt (yolov8s.pt để test tạm, hoặc model đã huấn luyện)")
-    parser.add_argument("--conf", type=float, default=0.5, help="Ngưỡng confidence (mặc định 0.5, khớp CFG.INFER_CONF trong notebook)")
+    parser.add_argument("--conf", type=float, default=None,
+                        help="Ngưỡng confidence. Bỏ trống: theo --count-config (A 0.30, B/C/D 0.10), hoặc 0.5 nếu không chọn cấu hình")
     parser.add_argument("--iou", type=float, default=0.45, help="Ngưỡng IoU cho NMS (mặc định 0.45, khớp CFG.INFER_IOU)")
     parser.add_argument("--camera-id", default="cam-01")
     parser.add_argument("--receipt-id", type=int, default=None, help="ID phiếu nhập tương ứng (nếu đã có, dùng để đối chiếu ngay sau đó qua /reconciliation/run)")
@@ -361,6 +496,13 @@ def main():
             "Ví dụ: --roi \"0.1,0.05,0.9,0.95\""
         ),
     )
+    parser.add_argument("--count-config", default=DEFAULT_COUNT_CONFIG, choices=COUNT_CONFIGS,
+                        help="Cấu hình A–D (Bảng 3.11b): A ban đầu, B ByteTrack đã sửa, C = B + L_min, D = C + vạch ảo. "
+                             "Bỏ trống: hành vi cũ (carton_bytetrack.yaml, đếm số ID).")
+    parser.add_argument("--line-axis", default=DEFAULT_LINE_AXIS, choices=LINE_AXES,
+                        help="Trục vạch ảo cho cấu hình D: y = vạch ngang (thùng đi dọc), x = vạch dọc")
+    parser.add_argument("--line-frac", type=float, default=DEFAULT_LINE_FRAC,
+                        help="Vị trí vạch theo tỉ lệ 0-1 của chiều cao (axis y) / chiều rộng (axis x). Mặc định 0.5")
     parser.add_argument("--no-push", action="store_true", help="Chỉ đếm, không gọi API (để test/debug pipeline riêng)")
     parser.add_argument("--target-class", default=CARTON_CLASS_NAME, help=f"Tên lớp cần đếm (mặc định '{CARTON_CLASS_NAME}'). Bỏ trống để đếm mọi lớp.")
     args = parser.parse_args()
@@ -396,12 +538,17 @@ def main():
         target_class_name=args.target_class or None,
         save_annotated=args.save_annotated,
         roi=roi_tuple,
+        count_config=args.count_config,
+        line_axis=args.line_axis,
+        line_frac=args.line_frac,
     )
     elapsed = time.time() - t0
 
     print(f"✅ Đếm xong: {result.counted_quantity} thùng duy nhất "
           f"({result.total_frames} khung hình, {elapsed:.1f}s, "
           f"conf trung bình {result.avg_detection_confidence:.3f})")
+    print(f"   Cấu hình {result.count_config or 'mặc định (hành vi cũ)'}; conf {result.conf_used}; "
+          f"tracker {result.tracker_config}; số đếm theo cấu hình: {result.counts_by_config}")
 
     if args.no_push:
         print("⏭️  --no-push: bỏ qua bước gửi lên backend.")
