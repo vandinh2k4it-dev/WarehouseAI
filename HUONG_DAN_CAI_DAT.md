@@ -25,6 +25,7 @@ Repo GitHub **công khai**, nên một số thứ **cố ý không đưa lên**.
 | File mẫu cấu hình `backend/.env.example`, `frontend/.env.example` | ✅ Có | Sao ra `.env` (mục 4.2, 5) |
 | **File cấu hình thật `backend/.env`** (mật khẩu DB, Gemini API key) | ❌ Không (chứa bí mật) | Tự tạo lại theo mục 4.2, hoặc chép riêng từ máy cũ (USB/Drive, **không** gửi qua chỗ công khai) |
 | **Dữ liệu CSDL** (sản phẩm, phiếu nhập, phiên đếm, tồn kho, cảnh báo…) | ❌ Không | Xuất/nhập theo mục 6. Nếu không cần dữ liệu cũ thì dùng dữ liệu mẫu ở mục 4.4. |
+| **Dữ liệu mẫu để test** `backend/db/du_lieu_mau.sql` (dữ liệu mô phỏng) | ✅ Có | Nạp bằng 1 lệnh `psql` (mục 4.4) |
 | **Ảnh phiếu nhập đã quét** `backend/uploads/receipts/` (~14 MB) | ❌ Không | Chép theo mục 6 (đi cùng dữ liệu CSDL) |
 | **Video đếm camera** `backend/uploads/camera_videos/`, `annotated_videos/` (~1,9 GB) | ❌ Không (quá lớn cho GitHub) | Chép theo mục 6 nếu cần xem lại video cũ. Không bắt buộc để chạy. |
 | Model OCR PaddleOCR + VietOCR (~550 MB) | ❌ Không | **Tự tải** lần chạy đầu (cần Internet), không phải làm gì |
@@ -84,7 +85,8 @@ psql -U postgres -c "CREATE DATABASE warehouse_db;"
 (Nhập mật khẩu user `postgres` khi được hỏi. Hoặc dùng pgAdmin: chuột phải **Databases → Create → Database…**, đặt tên `warehouse_db`.)
 
 - **Muốn có đúng dữ liệu như máy cũ:** làm tiếp **mục 6** ngay bây giờ (trước mục 4.4), rồi quay lại mục 4.
-- **Không cần dữ liệu cũ:** không phải tạo bảng thủ công, backend tự tạo toàn bộ bảng khi khởi động lần đầu.
+- **Chỉ cần dữ liệu mẫu để test:** nạp file `backend/db/du_lieu_mau.sql` theo mục 4.4 (làm trước hay sau khi chạy backend đều được).
+- **Muốn bắt đầu với kho trống:** không phải làm gì thêm, backend tự tạo toàn bộ bảng khi khởi động lần đầu.
 
 Các script `db/migrate_*.py` và `db/migrations/*.sql` chỉ dùng để nâng cấp DB cũ, **không cần chạy**.
 
@@ -161,12 +163,40 @@ Kiểm tra:
 
 Lần chạy đầu, log sẽ in *"Đang tải sẵn model OCR…"*. Server tải model PaddleOCR + VietOCR (~550 MB, 1–5 phút tuỳ mạng) **ở chế độ nền**: trong lúc tải vẫn dùng được các chức năng khác; chỉ chức năng quét phiếu phải chờ tải xong. Các lần sau dùng bản đã lưu, không tải lại.
 
-### 4.4. (Tuỳ chọn) Nạp dữ liệu mẫu. **Bỏ qua nếu đã nhập dữ liệu ở mục 6.**
+### 4.4. Nạp dữ liệu mẫu để test. **Bỏ qua nếu đã nhập dữ liệu ở mục 6.**
 
-Mở **thêm một cửa sổ PowerShell** (vẫn để backend chạy), vào `backend/`, kích hoạt `venv`, rồi chọn **một** trong các lệnh:
+#### Cách 1 — Nạp file SQL có sẵn (khuyến nghị)
+
+Repo có sẵn file **`backend/db/du_lieu_mau.sql`**, gồm cấu trúc bảng và dữ liệu mô phỏng 84 ngày hoạt động kho (11/09/2026 → 04/12/2026):
+
+| Nội dung | Số lượng |
+|---|---|
+| Sản phẩm | 61 |
+| Lô tồn kho | 471 (89 lô còn hàng) |
+| Phiếu nhập | 127 (124 đã đối chiếu, 1 có dòng lệch, 2 chưa đếm; 107 quét OCR, 20 tạo tay) |
+| Phiên đếm camera | 853 |
+| Giao dịch kho | 3454 |
+| Cảnh báo | 597 (đang mở: 19 sắp hết hàng, 2 lệch số đếm) |
+
+Trong thư mục `backend/`, chạy:
 
 ```powershell
-python -m db.seed_realistic --yes   # Bộ dữ liệu thực tế, mô phỏng theo thời gian, có vẽ ảnh phiếu (khuyến nghị)
+psql -U postgres -d warehouse_db -f db/du_lieu_mau.sql
+```
+
+Nhập mật khẩu `postgres` khi được hỏi. Lệnh chạy khoảng vài giây, in ra nhiều dòng `SET`, `CREATE TABLE`, `COPY …`: đó là bình thường. Sau đó mở (hoặc tải lại, F5) giao diện là thấy dữ liệu.
+
+- ⚠️ File này **xoá sạch toàn bộ bảng và dữ liệu đang có** trong `warehouse_db` rồi tạo lại. Chạy được cả khi backend đã tạo bảng trước đó. Muốn làm lại từ đầu thì chạy lại lệnh trên.
+- Cần **PostgreSQL 18** trở lên.
+- Dữ liệu mẫu **không có ảnh phiếu và video** đi kèm (các phiếu không có ảnh gốc để xem lại). Mọi chức năng khác như tồn kho, phiếu nhập, đối chiếu, cảnh báo, chatbot đều dùng được.
+- Ngày tháng trong dữ liệu cố định theo lúc tạo file (tới 04/12/2026). Chạy ở thời điểm muộn hơn thì một số lô sẽ chuyển thành "đã hết hạn" và cảnh báo "sắp hết hạn" sẽ khác. Cần dữ liệu tính theo ngày hôm nay thì dùng cách 2.
+
+#### Cách 2 — Sinh dữ liệu bằng script Python
+
+Mở **thêm một cửa sổ PowerShell**, vào `backend/`, kích hoạt `venv`, rồi chọn **một** trong các lệnh:
+
+```powershell
+python -m db.seed_realistic --yes   # Giống dữ liệu của file SQL ở cách 1, nhưng tính tới ngày hôm nay, có vẽ ảnh phiếu
 python -m db.seed_main              # Bộ demo dàn dựng: 30 sản phẩm, 7 phiếu nhập đủ trạng thái
 python -m db.seed                   # Bộ nhỏ: 6 sản phẩm
 ```
@@ -248,7 +278,7 @@ Copy-Item chuyen_may\backend.env backend\.env
 - Sau đó mở `backend\.env`, sửa mật khẩu trong `DATABASE_URL` nếu máy mới đặt mật khẩu `postgres` khác máy cũ.
 - Nếu thư mục `backend\uploads` chưa có, tạo trước: `New-Item -ItemType Directory -Force backend\uploads`.
 - `pg_restore` có thể in vài cảnh báo kiểu *"does not exist, skipping"* do tuỳ chọn `--clean`. Đó là bình thường.
-- **Không** chạy các lệnh seed ở mục 4.4 sau khi đã nhập dữ liệu, vì chúng sẽ xoá dữ liệu vừa nhập.
+- **Không** nạp dữ liệu mẫu ở mục 4.4 (file SQL hay lệnh seed) sau khi đã nhập dữ liệu, vì sẽ xoá dữ liệu vừa nhập.
 
 ---
 
