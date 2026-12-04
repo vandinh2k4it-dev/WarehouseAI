@@ -408,7 +408,21 @@ def count_boxes_in_video(
                 fourcc = cv2.VideoWriter_fourcc(*"mp4v")
                 video_writer = cv2.VideoWriter(annotated_video_path, fourcc, source_fps, (w, h))
 
-            count_text = f"Da dem: {len(seen_track_ids)}"
+            # Số chạy trên video PHẢI cùng cách tính với counted_quantity trả về
+            # (ctr.result theo cấu hình đang dùng) — trước đây vẽ len(seen_track_ids)
+            # (= cách đếm B) nên ở cấu hình C/D số trên video lệch số trên thẻ kết quả.
+            # Số của C/D không giảm theo thời gian (n_frames chỉ tăng, đã qua vạch
+            # thì luôn qua), nên khung cuối video đúng bằng counted_quantity.
+            count_text = f"Da dem: {ctr.result(count_config or 'B')}"
+            if count_config == "D":
+                # Vẽ vạch ảo để xem lại video thấy thùng nào đã đi qua vạch (mới được đếm).
+                fh, fw = annotated_frame.shape[:2]
+                if line_axis == "x":
+                    lx = int(line_frac * fw)
+                    cv2.line(annotated_frame, (lx, 0), (lx, fh), (0, 0, 255), 2)
+                else:
+                    ly = int(line_frac * fh)
+                    cv2.line(annotated_frame, (0, ly), (fw, ly), (0, 0, 255), 2)
             # Vẽ 1 ô nền đen mờ phía sau chữ để chữ luôn đọc được dù nền
             # video sáng/tối thế nào (chữ trắng đơn thuần dễ bị "chìm" vào
             # nền sáng ở nhiều video thực tế đã thử).

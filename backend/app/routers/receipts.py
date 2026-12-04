@@ -88,6 +88,7 @@ def upload_receipt(
     is_pdf = os.path.splitext(fname)[1].lower() == ".pdf" or file.file.read(5) == b"%PDF-"
     file.file.seek(0)
 
+    pdf_pages = None  # chỉ có giá trị khi upload PDF; ảnh thường thì giữ None
     if is_pdf:
         # Kiểm tra PDF TRƯỚC khi tạo phiếu — file hỏng thì báo lỗi luôn, không để lại phiếu rác.
         data = file.file.read(int(MAX_RECEIPT_IMAGE_MB * 1024 * 1024) + 1)
