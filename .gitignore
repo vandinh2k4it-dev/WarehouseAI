@@ -26,3 +26,5 @@ backup*.sql
 
 # Sao lưu CSDL (chứa dữ liệu thật)
 backup/
+*.dump
+chuyen_may/
