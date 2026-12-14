@@ -195,17 +195,25 @@ export const api = {
       }
       throw new Error(typeof detail === "string" ? detail : JSON.stringify(detail));
     }
-    return res.json();
+    const result = await res.json();
+    // Đếm xong có thể sinh cảnh báo mới (lệch số / sắp hết hàng) -> báo TopNav cập nhật số đếm.
+    window.dispatchEvent(new CustomEvent("alerts-changed"));
+    return result;
   },
 
   // Nhập tay số lượng đã đếm — dùng khi số lượng ít, không cần quay video.
   // Gọi thẳng /stop với số đã đếm, cùng logic đối chiếu như count-video.
-  stopManualCount: (sessionId, countedQuantity, thresholdPct = 0) =>
-    request(`/camera-sessions/${sessionId}/stop`, {
+  // Đếm trực tiếp bằng camera (LiveCountingScreen) cũng kết thúc qua hàm này.
+  stopManualCount: async (sessionId, countedQuantity, thresholdPct = 0) => {
+    const result = await request(`/camera-sessions/${sessionId}/stop`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ counted_quantity: countedQuantity, threshold_pct: thresholdPct }),
-    }),
+    });
+    // Như countVideo: có thể sinh cảnh báo mới -> báo TopNav cập nhật số đếm.
+    window.dispatchEvent(new CustomEvent("alerts-changed"));
+    return result;
+  },
 
   // Xử lý dòng đang lệch (needs_review) khi quay lại sau
   // confirmedQuantity: số đã kiểm thủ công khi ghi đè — tồn kho ghi theo số này.

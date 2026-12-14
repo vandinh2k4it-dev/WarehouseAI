@@ -22,13 +22,33 @@ export default function TopNav() {
       .health()
       .then(() => setConnStatus("ok"))
       .catch(() => setConnStatus("bad"));
-    loadAlertCount();
-
-    // Cập nhật lại số đếm ngay khi có nơi khác vừa xác nhận 1 cảnh báo
-    // (xem ghi chú trong api.js — acknowledgeAlert phát sự kiện này).
+    // Cập nhật lại số đếm ngay khi có nơi khác vừa xác nhận / tạo cảnh báo
+    // (xem ghi chú trong api.js — acknowledgeAlert, countVideo, stopManualCount… phát sự kiện này).
     window.addEventListener("alerts-changed", loadAlertCount);
-    return () => window.removeEventListener("alerts-changed", loadAlertCount);
+
+    // Cảnh báo còn có thể do THIẾT BỊ KHÁC tạo ra (vd điện thoại đếm hàng trong lúc
+    // máy tính đang mở app) — không có sự kiện nào báo về máy này, nên tự tải lại
+    // khi quay lại tab/app và định kỳ mỗi 60 giây.
+    const onVisible = () => {
+      if (document.visibilityState === "visible") loadAlertCount();
+    };
+    document.addEventListener("visibilitychange", onVisible);
+    const timer = setInterval(() => {
+      if (document.visibilityState === "visible") loadAlertCount();
+    }, 60000);
+
+    return () => {
+      window.removeEventListener("alerts-changed", loadAlertCount);
+      document.removeEventListener("visibilitychange", onVisible);
+      clearInterval(timer);
+    };
   }, []);
+
+  // Mỗi lần chuyển trang cũng tải lại số — để số trên tab luôn khớp với trang
+  // Cảnh báo (trang đó tự tải danh sách mới mỗi lần mở).
+  useEffect(() => {
+    loadAlertCount();
+  }, [location.pathname]);
 
   function loadAlertCount() {
     api
